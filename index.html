@@ -2353,17 +2353,20 @@
       const n = items.length;
       if (n === 0) return [[]];
 
-      // 6 بحوث أو أقل تتسع مع التواقيع في صفحة واحدة بدون انقسام
-      if (n <= 6) {
+      // 4 بحوث أو أقل تتسع مع التواقيع في صفحة واحدة بدون انقسام
+      if (n <= 4) {
         return [items];
       }
 
+      const MAX_NORMAL = 5;
+      const MAX_LAST = 3;
+
       let P = 2;
-      while ((P - 1) * 10 + 5 < n) {
+      while ((P - 1) * MAX_NORMAL + MAX_LAST < n) {
         P++;
       }
 
-      let targetLast = Math.min(5, Math.max(2, Math.floor(n / P)));
+      let targetLast = Math.min(MAX_LAST, Math.max(2, Math.floor(n / P)));
       let remaining = n - targetLast;
       let normalPages = P - 1;
 
@@ -2376,9 +2379,9 @@
       }
       pageSizes.push(targetLast);
 
-      while (pageSizes[pageSizes.length - 1] > 5 || pageSizes[0] > 10) {
+      while (pageSizes[pageSizes.length - 1] > MAX_LAST || pageSizes[0] > MAX_NORMAL) {
         P++;
-        targetLast = Math.min(5, Math.max(2, Math.floor(n / P)));
+        targetLast = Math.min(MAX_LAST, Math.max(2, Math.floor(n / P)));
         remaining = n - targetLast;
         normalPages = P - 1;
         baseNormal = Math.floor(remaining / normalPages);
@@ -2511,7 +2514,7 @@
       if (members.length > 0) {
         const colW = Math.floor(100 / members.length);
         membersHtml = `
-          <div class="signatures-section" style="margin-top:28px;page-break-inside:avoid;break-inside:avoid;">
+          <div class="signatures-section" style="margin-top:16px;page-break-inside:avoid;break-inside:avoid;">
             <table style="width:100%;border-collapse:collapse;text-align:center;">
               <tr>
                 ${members.map(m => `
@@ -2527,7 +2530,7 @@
         `;
       } else {
         membersHtml = `
-          <div class="signatures-section" style="margin-top:28px;page-break-inside:avoid;break-inside:avoid;">
+          <div class="signatures-section" style="margin-top:16px;page-break-inside:avoid;break-inside:avoid;">
             <table style="width:100%;border-collapse:collapse;text-align:center;">
               <tr>
                 <td style="width:50%;padding:10px;text-align:center;vertical-align:top;page-break-inside:avoid;break-inside:avoid;">
@@ -2674,7 +2677,7 @@
     thead { display: table-header-group; }
     tbody { display: table-row-group; }
     .signatures-section {
-      margin-top: 25px;
+      margin-top: 16px;
       page-break-inside: avoid !important;
       break-inside: avoid !important;
       page-break-after: avoid !important;
