@@ -1846,14 +1846,15 @@
 
         let isDiscontinued = false;
         if (!isNaN(endYearNum)) {
-          if (endYearNum < (currentYear - 1)) {
+          if (endYearNum < (currentYear - 2)) {
             isDiscontinued = true;
           } else if (tracker === null && !hasInProgress) {
             isDiscontinued = true;
           }
         }
 
-        const isCovered = (!isNaN(endYearNum) && !isDiscontinued);
+        // Open-ended coverage (no endYear) = still active
+        const isCovered = !isDiscontinued && (!isNaN(endYearNum) || (startYear && !endYear));
 
         let statusText = "";
         let yearsText = "";
@@ -1872,7 +1873,7 @@
           } else if (startYear) {
             yearsText = "من " + startYear + " حتى الآن";
           } else {
-            yearsText = "تغطية سارية";
+            yearsText = "تغطية سارية (مستمرة)";
           }
         } else {
           statusText = "خارج تصنيف سكوباس";
