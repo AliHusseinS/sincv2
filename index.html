@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; connect-src 'self' https://*.physplan.com https://uok-research-integrity-api.uok-physplan.workers.dev https://*.googleusercontent.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://*.physplan.com https://uok-research-integrity-api.uok-physplan.workers.dev https://*.googleusercontent.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>نظام تدقيق رصانة البحوث | جامعة الكوفة</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -976,7 +976,7 @@
           </div>
 
           <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-            <span class="text-[10px] text-slate-400">1 / 2</span>
+            <span class="text-[10px] text-slate-400">1 / 3</span>
             <button type="button" onclick="switchAboutPage(2)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-500/80 to-purple-600/80 hover:from-pink-500 hover:to-purple-600 text-white text-xs font-bold shadow-md transition active:scale-95">
               <span>التالي</span>
               <i class="fa-solid fa-arrow-left text-[10px]"></i>
@@ -1027,7 +1027,48 @@
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
               <span>السابق</span>
             </button>
-            <span class="text-[10px] text-slate-400">2 / 2</span>
+            <span class="text-[10px] text-slate-400">2 / 3</span>
+            <button type="button" onclick="switchAboutPage(3)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-500/80 to-purple-600/80 hover:from-pink-500 hover:to-purple-600 text-white text-xs font-bold shadow-md transition active:scale-95">
+              <span>التالي</span>
+              <i class="fa-solid fa-arrow-left text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- الصفحة الثالثة: تعليمات (فيديو توضيحي) -->
+        <div id="ssc-page-3" class="hidden">
+          <div class="text-right mb-3">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <i class="fa-brands fa-youtube text-rose-400 text-base"></i>
+              <span>تعليمات</span>
+            </h3>
+            <p class="text-[11px] text-purple-300 mt-0.5">شرح مرئي لآلية عمل منظومة فحص البحوث</p>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden bg-white/[0.04] border border-white/[0.08] aspect-video flex items-center justify-center relative">
+            <iframe id="ssc-youtube-iframe" src="" title="تعليمات استخدام المنظومة" class="w-full h-full hidden" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div id="ssc-youtube-placeholder" class="flex flex-col items-center justify-center text-center p-4">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center text-2xl mb-2">
+                <i class="fa-brands fa-youtube"></i>
+              </div>
+              <p class="text-xs font-bold text-slate-200">فيديو تعليمات استخدام المنظومة</p>
+              <p class="text-[10px] text-slate-400 mt-1">ضع رابط فيديو اليوتيوب في المتغير <code class="text-purple-300 font-mono">ABOUT_YOUTUBE_URL</code></p>
+            </div>
+          </div>
+
+          <div id="ssc-youtube-link-wrap" class="mt-2.5 text-center hidden">
+            <a id="ssc-youtube-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] text-rose-300 hover:text-rose-200 font-semibold transition">
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              <span>فتح الفيديو على يوتيوب</span>
+            </a>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <button type="button" onclick="switchAboutPage(2)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition active:scale-95">
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              <span>السابق</span>
+            </button>
+            <span class="text-[10px] text-slate-400">3 / 3</span>
             <button type="button" onclick="closeAboutModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition active:scale-95">
               إغلاق
             </button>
@@ -4706,32 +4747,67 @@
       }
     }
 
+    // ضع رابط فيديو اليوتيوب التوضيحي هنا (مثال: https://www.youtube.com/watch?v=XXXX أو https://youtu.be/XXXX)
+    const ABOUT_YOUTUBE_URL = "";
+
+    function extractYoutubeVideoId(url) {
+      if (!url) return "";
+      const s = String(url).trim();
+      const match = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : "";
+    }
+
+    function initAboutYoutubeBox() {
+      const iframe = document.getElementById('ssc-youtube-iframe');
+      const placeholder = document.getElementById('ssc-youtube-placeholder');
+      const linkWrap = document.getElementById('ssc-youtube-link-wrap');
+      const linkEl = document.getElementById('ssc-youtube-link');
+      const videoId = extractYoutubeVideoId(ABOUT_YOUTUBE_URL);
+
+      if (videoId && iframe) {
+        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+        iframe.classList.remove('hidden');
+        if (placeholder) placeholder.classList.add('hidden');
+        if (linkEl && linkWrap) {
+          linkEl.href = sanitizeUrl(ABOUT_YOUTUBE_URL);
+          linkWrap.classList.remove('hidden');
+        }
+      } else {
+        if (iframe) {
+          iframe.src = "";
+          iframe.classList.add('hidden');
+        }
+        if (placeholder) placeholder.classList.remove('hidden');
+        if (linkWrap) linkWrap.classList.add('hidden');
+      }
+    }
+
     function openAboutModal() {
       const modal = document.getElementById('modal-about-system');
       const logoEl = document.getElementById('ssc-about-logo');
       if (logoEl && window.UOK_LOGO) {
         logoEl.src = window.UOK_LOGO;
       }
+      initAboutYoutubeBox();
       switchAboutPage(1);
       if (modal) modal.classList.remove('hidden');
     }
 
     function closeAboutModal() {
       const modal = document.getElementById('modal-about-system');
+      const iframe = document.getElementById('ssc-youtube-iframe');
+      if (iframe) iframe.src = "";
       if (modal) modal.classList.add('hidden');
     }
 
     function switchAboutPage(pageNum) {
       const p1 = document.getElementById('ssc-page-1');
       const p2 = document.getElementById('ssc-page-2');
-      if (!p1 || !p2) return;
-      if (pageNum === 2) {
-        p1.classList.add('hidden');
-        p2.classList.remove('hidden');
-      } else {
-        p2.classList.add('hidden');
-        p1.classList.remove('hidden');
-      }
+      const p3 = document.getElementById('ssc-page-3');
+      if (!p1 || !p2 || !p3) return;
+      p1.classList.toggle('hidden', pageNum !== 1);
+      p2.classList.toggle('hidden', pageNum !== 2);
+      p3.classList.toggle('hidden', pageNum !== 3);
     }
 
   </script>
