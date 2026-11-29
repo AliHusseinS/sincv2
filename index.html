@@ -1868,17 +1868,25 @@
         const yearsInfo = matched.citeScoreYearInfoList?.citeScoreYearInfo || [];
         const hasInProgress = Array.isArray(yearsInfo) && yearsInfo.some(y => y['@status'] === 'In-Progress');
 
+        // Active CiteScore tracker = journal/conference is currently indexed regardless of endYear
+        const hasActiveTracker = tracker !== null && tracker !== undefined && tracker !== '' && !isNaN(parseFloat(String(tracker)));
+
         let isDiscontinued = false;
-        if (!isNaN(endYearNum)) {
-          if (endYearNum < (currentYear - 2)) {
-            isDiscontinued = true;
-          } else if (tracker === null && !hasInProgress) {
-            isDiscontinued = true;
-          }
+        if (hasActiveTracker || hasInProgress) {
+          // Active tracker or In-Progress year = currently indexed in Scopus
+          isDiscontinued = false;
+        } else if (!isNaN(endYearNum) && endYearNum < (currentYear - 2)) {
+          isDiscontinued = true;
+        } else if (!isNaN(endYearNum)) {
+          // endYear within last 2 years but no tracker/In-Progress = likely discontinued
+          isDiscontinued = true;
+        } else {
+          // No endYear, no tracker, no In-Progress = open-ended = active
+          isDiscontinued = false;
         }
 
-        // Open-ended coverage (no endYear) = still active
-        const isCovered = !isDiscontinued && (!isNaN(endYearNum) || (startYear && !endYear));
+        // Active tracker or open-ended coverage = covered
+        const isCovered = !isDiscontinued && (hasActiveTracker || hasInProgress || !isNaN(endYearNum) || (startYear && !endYear));
 
         let statusText = "";
         let yearsText = "";
@@ -1892,7 +1900,10 @@
           }
         } else if (isCovered) {
           statusText = "ضمن تصنيف سكوباس";
-          if (startYear && endYear) {
+          if (hasActiveTracker && (!endYear || endYearNum < (currentYear - 2))) {
+            // Tracker active but endYear is old (multi-interval like AIP) → show as ongoing
+            yearsText = "تغطية سارية (مستمرة)";
+          } else if (startYear && endYear) {
             yearsText = "من " + startYear + " إلى " + endYear;
           } else if (startYear) {
             yearsText = "من " + startYear + " حتى الآن";
