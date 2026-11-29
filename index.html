@@ -1902,13 +1902,13 @@
           statusText = "ضمن تصنيف سكوباس";
           if (hasActiveTracker && (!endYear || endYearNum < (currentYear - 2))) {
             // Tracker active but endYear is old (multi-interval like AIP) → show as ongoing
-            yearsText = "تغطية سارية (مستمرة)";
+            yearsText = "تغطية  مستمرة ";
           } else if (startYear && endYear) {
             yearsText = "من " + startYear + " إلى " + endYear;
           } else if (startYear) {
             yearsText = "من " + startYear + " حتى الآن";
           } else {
-            yearsText = "تغطية سارية (مستمرة)";
+            yearsText = "تغطية  مستمرة ";
           }
         } else {
           statusText = "خارج تصنيف سكوباس";
