@@ -2684,7 +2684,7 @@
       if (!targetItems || targetItems.length === 0) {
         Swal.fire({
           icon: 'warning',
-          title: 'لا توجد بيانات للتحميل',
+          title: 'لا توجد بيانات ',
           text: 'أضف بحثاً واحداً على الأقل قبل تنزيل تقرير الفحص.',
           confirmButtonText: 'حسناً'
         });
@@ -2708,13 +2708,13 @@
         return;
       }
       Swal.fire({
-        title: 'رمز أمان الإعدادات',
-        text: 'يرجى إدخال رمز الأمان للوصول إلى إعدادات الربط السحابي:',
+        title: '',
+        text: ':',
         input: 'password',
         inputAttributes: {
           autocapitalize: 'off',
           autocorrect: 'off',
-          placeholder: 'أدخل رمز أمان الإعدادات...'
+          placeholder: 'enter the password ...'
         },
         showCancelButton: true,
         confirmButtonText: 'دخول',
@@ -2724,7 +2724,7 @@
         showLoaderOnConfirm: true,
         preConfirm: async (pass) => {
           if (!pass || !pass.trim()) {
-            Swal.showValidationMessage('يرجى إدخال رمز الأمان!');
+            Swal.showValidationMessage('يرجى إدخال كلمة المرور!');
             return false;
           }
           try {
@@ -2739,12 +2739,12 @@
             });
             const data = await res.json();
             if (!data || !data.ok) {
-              Swal.showValidationMessage((data && data.error) ? data.error : 'رمز الأمان غير صحيح!');
+              Swal.showValidationMessage((data && data.error) ? data.error : 'كلمة المرور  غير صحيحة!');
               return false;
             }
             return true;
           } catch (e) {
-            Swal.showValidationMessage('تعذر التحقق من الخادم.');
+            Swal.showValidationMessage(' .');
             return false;
           }
         },
@@ -2804,7 +2804,7 @@
         Swal.fire({
           icon: 'error',
           title: 'تعذر التحقق',
-          text: 'حدث خطأ أثناء الاتصال بالخادم.',
+          text: 'حدث خطأ  .',
           confirmButtonText: 'حسناً'
         });
         return;
@@ -2856,7 +2856,7 @@
             records = merged;
           }
         } catch (e) {
-          console.warn("تعذر الاتصال بـ Google Apps Script:", e);
+          console.warn(" :", e);
         }
       }
 
@@ -3086,7 +3086,7 @@
         try {
           document.getElementById("checker-placeholder-state").classList.remove("hidden");
           document.getElementById("checker-content-report").classList.add("hidden");
-          document.getElementById("checker-placeholder-state").querySelector("h4").textContent = "جاري جلب تفاصيل البحوث من السيرفر...";
+          document.getElementById("checker-placeholder-state").querySelector("h4").textContent = "جاري جلب البيانات...";
 
           const res = await fetch(appState.scriptUrl, {
             method: 'POST',
@@ -3112,7 +3112,7 @@
               }
             } catch(e2) {}
           }
-          document.getElementById("checker-placeholder-state").querySelector("h4").textContent = "بانتظار إدخال رقم المحضر للفحص";
+          document.getElementById("checker-placeholder-state").querySelector("h4").textContent = " ادخل رقم المحضر ";
         } catch (e) {
           console.warn("تعذر جلب items من السيرفر:", e);
         }
@@ -3331,7 +3331,7 @@
               `}
               <a href="https://www.google.com/search?q=site:iasj.mohesr.gov.iq+%22${encodeURIComponent(cleanJournalTitle)}%22" target="_blank" 
                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition shadow-2xs"
-                 title="البحث الذكي المباشر في صفحات وفهرس IASJ عبر استبعاد الحروف الخاصة">
+                 title="   في       ">
                 <i class="fa-solid fa-magnifying-glass text-[9px]"></i>
                 <span>فحص فهرس IASJ</span>
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
@@ -4010,7 +4010,7 @@
                   name: rawName,
                   sourceName: src.name,
                   url: src.url,
-                  notes: 'محدث تلقائياً من Google Sheets'
+                  notes: '    '
                 });
               }
             }
@@ -4087,7 +4087,7 @@
             toast: true,
             position: 'top-start',
             icon: 'error',
-            title: 'تعذّر جلب التحديثات ',
+            title: 'تعذّر اتمام  التحديثات ',
             showConfirmButton: false,
             timer: 3000
           });
@@ -4102,7 +4102,7 @@
         Swal.fire({
           icon: 'warning',
           title: '',
-          html: `<p style="direction:rtl;font-size:13px;line-height:1.7">يرجى إضافة ⚙ في الشريط ).<br><small style="color:#64748b">بدون الرابط لا يمكن الاتصال بقاعدة البيانات .</small></p>`,
+          html: `<p style="direction:rtl;font-size:13px;line-height:1.7">⚙   ).<br><small style="color:#64748b">  .</small></p>`,
           confirmButtonText: 'تم',
           confirmButtonColor: '#0f172a'
         });
@@ -4133,9 +4133,8 @@
 
         const added = (syncData && syncData.added) ? syncData.added : 0;
         const msg = added > 0
-          ? `✅ تمت المزامنة بنجاح: تم إضافة ${added} مدخل جديد إلى قوائم المجلات المفترسة.`
-          : `✅ القوائم محدثة بالفعل — لا توجد إضافات جديدة.`;
-
+          ? `✅ تمت تحديث البيانات  بنجاح: تم إضافة ${added} مجلة  جديدة إلى قوائم المجلات المرفوضة.`
+          : `✅  تم تحديث قاعدة بيانات الوزارة   — لا توجد إضافات جديدة.`;
         if (syncMsg) {
           syncMsg.textContent = msg;
         }
@@ -4154,7 +4153,7 @@
         }
 
       } catch (err) {
-        const errMsg = 'تعذّر الاتصال بـ Google Apps Script — تأكد من صحة الرابط  .';
+        const errMsg = 'ـ  can connect to server service !.';
         if (syncMsg) syncMsg.textContent = '❌ ' + errMsg;
         Swal.fire({
           toast: true,
@@ -4407,13 +4406,13 @@
 
       const entered = passInput.value.trim().toUpperCase();
       if (!entered || !/^[A-Z0-9]{4,20}$/.test(entered)) {
-        if (errText) errText.textContent = 'يرجى إدخال رمز الكلية بشكل صحيح (أحرف وأرقام فقط).';
+        if (errText) errText.textContent = 'يرجى إدخال معلومات تسجيل الدخول  بشكل صحيح ';
         if (errEl) errEl.classList.remove('hidden');
         return;
       }
 
       if (!appState.scriptUrl) {
-        if (errText) errText.textContent = 'رابط الخادم (Google Script) غير مضبوط.';
+        if (errText) errText.textContent = 'server down url error call the owner .';
         if (errEl) errEl.classList.remove('hidden');
         return;
       }
