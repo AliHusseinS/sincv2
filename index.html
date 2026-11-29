@@ -2023,7 +2023,7 @@
           Swal.fire({
             icon: 'warning',
             title: 'يرجى اختيار المجلة من قائمة المجلات المحلية',
-            text: 'للبحوث المنشورة في مجلات محلية، يجب اختيار اسم المجلة حصراً من قائمة المجلات العراقية المعتمدة .',
+            text: 'للبحوث المنشورة في مجلة محلية، يجب اختيار اسم المجلة حصراً من قائمة المجلات العراقية المعتمدة .',
             confirmButtonText: 'حسناً',
             confirmButtonColor: '#0f172a'
           });
@@ -2049,14 +2049,14 @@
         if (predCheck && predCheck.isPredatory) {
           const warnRes = await Swal.fire({
             icon: 'warning',
-            title: '⚠️ تحذير: مجلة أو دار نشر مفترسة!',
+            title: '⚠️ تحذير: مجلة أو دار نشر مرفوضة!',
             html: `<div style="direction:rtl;text-align:right;font-size:13px;line-height:1.7;">
               تم العثور على <strong>${escapeHtml(predCheck.name)}</strong> ضمن:<br>
               <span style="color:#be123c;font-weight:bold;">${escapeHtml(predCheck.sourceName)}</span><br><br>
               هل ترغب في المتابعة وإضافة هذا البحث إلى الجدول رغم التحذير؟
             </div>`,
             showCancelButton: true,
-            confirmButtonText: 'نعم، إضافة رغم التحذير',
+            confirmButtonText: 'نعم، إضافة  ',
             cancelButtonText: 'إلغاء ومراجعة المجلة',
             confirmButtonColor: '#dc2626',
             cancelButtonColor: '#0f172a'
@@ -2128,7 +2128,7 @@
           });
           Toast.fire({
             icon: 'success',
-            title: 'تم تحديث بيانات البحث بنجاح'
+            title: 'تم تحديث البيانات  بنجاح'
           });
           return;
         }
@@ -2146,7 +2146,7 @@
       });
       Toast.fire({
         icon: 'success',
-        title: `تمت إضافة البحث (ت: ${seq}) إلى الجدول بنجاح`
+        title: `تمت إضافة البحث (ت: ${seq})  بنجاح`
       });
     }
 
@@ -2196,7 +2196,7 @@
               <div class="flex flex-col items-center justify-center">
                 <i class="fa-regular fa-folder-open text-3xl mb-2 text-slate-300"></i>
                 <p class="text-slate-500 font-medium">لم يتم إضافة أي بحث حتى الآن</p>
-                <p class="text-xs text-slate-400">استخدم الاستمارة أعلاه لإدراج بيانات بحوث التدريسيين</p>
+                <p class="text-xs text-slate-400">استخدم الاستمارة أعلاه لإدراج  بحوث التدريسيين</p>
               </div>
             </td>
           </tr>
@@ -2354,7 +2354,7 @@
             <h5 class="text-xs sm:text-sm font-bold text-slate-800 pr-0.5">${escapeHtml(m.name)}</h5>
           </div>
           <div class="mt-3 pt-2 border-t border-dashed border-slate-200 text-[11px] text-slate-400">
-            <span>: .....................</span>
+            <span> .....................</span>
           </div>
         </div>
       `).join('');
@@ -2532,7 +2532,7 @@
                   <td style="width:${colW}%;padding:8px 6px;text-align:center;vertical-align:top;page-break-inside:avoid;break-inside:avoid;">
                     <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:5px;">${escapeHtml(m.role)}</div>
                     <div style="font-size:12px;font-weight:700;color:#0369a1;margin-bottom:24px;">${escapeHtml(m.name)}</div>
-                    <div style="font-size:11px;color:#334155;font-weight:600;">: .................................</div>
+                    <div style="font-size:11px;color:#334155;font-weight:600;"> .................................</div>
                   </td>
                 `).join('')}
               </tr>
