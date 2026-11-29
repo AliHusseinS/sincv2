@@ -3810,7 +3810,10 @@
 
         let iasjText = '-';
         let iasjBadgeStyle = 'color:#64748b;background:#f1f5f9;';
-        if ((isIntl || isArab) && !hasIasjLink) {
+        if (isIntlConf) {
+          iasjText = 'مؤتمر عالمي معتمد';
+          iasjBadgeStyle = 'color:#0369a1;background:#f0f9ff;font-weight:bold;';
+        } else if ((isIntl || isArab) && !hasIasjLink) {
           iasjText = isArab ? 'مجلة عربية' : 'مجلة عالمية';
           iasjBadgeStyle = isArab ? 'color:#0f766e;background:#f0fdfa;' : 'color:#0284c7;background:#f0f9ff;';
         } else if (iasjMatch) {
