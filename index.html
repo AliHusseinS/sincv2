@@ -1902,13 +1902,13 @@
           statusText = "ضمن تصنيف سكوباس";
           if (hasActiveTracker && (!endYear || endYearNum < (currentYear - 2))) {
             // Tracker active but endYear is old (multi-interval like AIP) → show as ongoing
-            yearsText = "تغطية  مستمرة ";
+            yearsText = "تغطية سارية (مستمرة)";
           } else if (startYear && endYear) {
             yearsText = "من " + startYear + " إلى " + endYear;
           } else if (startYear) {
             yearsText = "من " + startYear + " حتى الآن";
           } else {
-            yearsText = "تغطية  مستمرة ";
+            yearsText = "تغطية سارية (مستمرة)";
           }
         } else {
           statusText = "خارج تصنيف سكوباس";
@@ -3483,7 +3483,7 @@
           </div>
           <div class="flex items-center gap-2 text-xs">
             <span class="bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 font-bold">
-              ${total} بحث تم تدقيقه 
+              ${total} بحوث مفحوصة
             </span>
           </div>
         </div>
