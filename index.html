@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; connect-src 'self' https://*.physplan.com https://*.workers.dev https://script.google.com https://*.googleusercontent.com https://api.elsevier.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; connect-src 'self' https://*.physplan.com https://uok-research-integrity-api.uok-physplan.workers.dev https://*.googleusercontent.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>نظام تدقيق رصانة البحوث | جامعة الكوفة</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -876,9 +876,9 @@
       committeeMembers: [],
       currentReportId: "",
       scriptUrl: (function() {
-        const stored = localStorage.getItem('uok_script_url');
         const defaultUrl = "https://uok-research-integrity-api.uok-physplan.workers.dev";
-        if (!stored || stored.indexOf("script.google.com") !== -1) {
+        const stored = localStorage.getItem('uok_script_url');
+        if (!stored || stored !== defaultUrl) {
           localStorage.setItem('uok_script_url', defaultUrl);
           return defaultUrl;
         }
@@ -1502,7 +1502,6 @@
 
 
     
-    const SCOPUS_API_KEY = "639a873d2a553a9be2837f9ba899ec24";
     const scopusCache = {};
 
     function findBestScopusEntry(entries, targetTitle) {
@@ -1545,12 +1544,20 @@
 
     async function queryElsevierApi(q) {
       try {
-        const apiKey = appState.scopusApiKey || SCOPUS_API_KEY;
-        const url = "https://api.elsevier.com/content/serial/title?title=" + encodeURIComponent(q) + "&apiKey=" + apiKey + "&httpAccept=application/json&view=CITESCORE";
-        const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+        if (!appState.scriptUrl || !appState.sessionToken || !appState.college) return [];
+        const res = await fetch(appState.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'scopus_lookup',
+            token: appState.sessionToken,
+            collegeId: appState.college.id,
+            query: q
+          })
+        });
         if (!res.ok) return [];
         const data = await res.json();
-        return data['serial-metadata-response']?.entry || [];
+        return (data && data.ok && Array.isArray(data.entries)) ? data.entries : [];
       } catch (e) {
         return [];
       }
@@ -1959,7 +1966,7 @@
           : '';
         return `
         <tr class="hover:bg-slate-50 transition-colors">
-          <td class="py-3 px-3 text-center font-bold text-slate-700 bg-slate-50/50">${item.seq}</td>
+          <td class="py-3 px-3 text-center font-bold text-slate-700 bg-slate-50/50">${escapeHtml(item.seq)}</td>
           <td class="py-3 px-3 font-semibold text-slate-900 leading-snug">${escapeHtml(item.title)}</td>
           <td class="py-3 px-3 text-slate-700">
             ${escapeHtml(item.journal)}
@@ -1978,7 +1985,7 @@
           </td>
           <td class="py-3 px-3 font-bold text-primary-900">${escapeHtml(item.authorName)}</td>
           <td class="py-3 px-3 text-center text-slate-600">${escapeHtml(item.authorOrder)}</td>
-          <td class="py-3 px-3 text-center text-slate-600 font-mono">${formatPublishDate(item.publishDate)}</td>
+          <td class="py-3 px-3 text-center text-slate-600 font-mono">${escapeHtml(formatPublishDate(item.publishDate))}</td>
           <td class="py-3 px-3 text-center">
             ${(item.journalCategory && item.journalCategory !== 'مجلة عالمية' && item.journalCategory !== 'مؤتمر عالمي') ? `
               <div class="inline-flex flex-col items-center justify-center">
@@ -1994,7 +2001,7 @@
               <div class="inline-flex flex-col items-center justify-center">
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
                   <i class="fa-solid ${item.isScopusCovered ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[10px]"></i>
-                  ${item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس')}
+                  ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
                 </span>
                 <span class="text-[10.5px] font-semibold text-slate-500 mt-1 font-mono">
                   ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
@@ -2170,7 +2177,7 @@
       } catch (e) {
         console.warn("QR generation note:", e);
       }
-      return `https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(url)}`;
+      return '';
     }
 
     function buildPrintTableForChunk(chunkItems, startIdx = 0) {
@@ -2191,7 +2198,7 @@
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;">${escapeHtml(displayType)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 7px;text-align:right;font-weight:700;color:#0369a1;">${escapeHtml(item.authorName)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;">${escapeHtml(item.authorOrder)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;font-family:monospace;">${formatPublishDate(item.publishDate)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;font-family:monospace;">${escapeHtml(formatPublishDate(item.publishDate))}</td>
           <td style="border:1px solid #cbd5e1;padding:5px 3px;text-align:center;">
             ${(item.journalCategory && item.journalCategory !== 'مجلة عالمية' && item.journalCategory !== 'مؤتمر عالمي') ? `
               <div style="font-weight:700;font-size:10px;color:#475569;margin-bottom:2px;">
@@ -2202,7 +2209,7 @@
               </div>
             ` : `
               <div style="font-weight:800;font-size:10px;color:${item.isScopusCovered ? '#15803d' : '#b91c1c'};margin-bottom:2px;">
-                ${item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس')}
+                ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
               </div>
               <div style="font-size:9.5px;color:#475569;font-weight:700;direction:rtl;">
                 ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
@@ -2376,7 +2383,7 @@
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
-  <title>محضر_رصانة_${generatedId}</title>
+  <title>محضر_رصانة_${escapeHtml(generatedId)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -3308,7 +3315,7 @@
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] border border-emerald-300" title="${escapeHtml(iasjMatch.journal.ar)} - ${escapeHtml(iasjMatch.journal.en)}">
                 <i class="fa-solid fa-circle-check text-emerald-600"></i> ضمن موقع المجلات العراقية (#${iasjMatch.journal.id})
               </span>
-              <a href="${iasjMatch.directUrl}" target="_blank" 
+              <a href="${escapeHtml(sanitizeUrl(iasjMatch.directUrl))}" target="_blank" rel="noopener noreferrer"
                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold transition shadow-2xs"
                  title="الانتقال المباشر للصفحة الرسمية للمجلة في بوابة وزارة التعليم العالي ">
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
@@ -3328,14 +3335,14 @@
                   مجلة محلية (يتوجب الفحص اليدوي)
                 </span>
               `}
-              <a href="https://www.google.com/search?q=site:iasj.mohesr.gov.iq+%22${encodeURIComponent(cleanJournalTitle)}%22" target="_blank" 
+              <a href="https://www.google.com/search?q=site:iasj.mohesr.gov.iq+%22${encodeURIComponent(cleanJournalTitle)}%22" target="_blank" rel="noopener noreferrer" 
                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition shadow-2xs"
                  title="   في       ">
                 <i class="fa-solid fa-magnifying-glass text-[9px]"></i>
                 <span>فحص فهرس IASJ</span>
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
               </a>
-              <a href="https://iasj.mohesr.gov.iq/journals/journals" target="_blank" 
+              <a href="https://iasj.mohesr.gov.iq/journals/journals" target="_blank" rel="noopener noreferrer" 
                  class="text-[9px] text-slate-400 hover:text-slate-600 hover:underline">
                 دليل مجلات الوزارة (506 مجلة)
               </a>
@@ -3359,7 +3366,7 @@
               <span class="text-[10px] text-rose-900 font-bold text-center leading-tight">
                 ${escapeHtml(predatoryCheck.sourceName)}
               </span>
-              <a href="${escapeHtml(predatoryCheck.sourceUrl)}" target="_blank" 
+              <a href="${escapeHtml(sanitizeUrl(predatoryCheck.sourceUrl))}" target="_blank" rel="noopener noreferrer"
                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[10px] font-bold transition shadow-xs mt-0.5"
                  title="الانتقال المباشر إلى الموقع">
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
@@ -3375,22 +3382,22 @@
               </span>
               
               <div class="grid grid-cols-3 gap-1 mt-1 text-[9px] font-bold">
-                <a href="https://www.predatoryjournals.org/the-list/publishers" target="_blank" title="1. Predatory Publishers (دور النشر)" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
+                <a href="https://www.predatoryjournals.org/the-list/publishers" target="_blank" rel="noopener noreferrer" title="1. Predatory Publishers (دور النشر)" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
                   PJ دور
                 </a>
-                <a href="https://www.predatoryjournals.org/the-list/journals" target="_blank" title="2. Predatory Journals (المجلات)" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
+                <a href="https://www.predatoryjournals.org/the-list/journals" target="_blank" rel="noopener noreferrer" title="2. Predatory Journals (المجلات)" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
                   PJ مجلات
                 </a>
-                <a href="https://www.google.com/search?q=${encodeURIComponent('site:jor.rdd.edu.iq "' + cleanJournalTitle + '"')}" target="_blank" title="3. بحث عن المجلة في موقع وزارة التعليم العالي (RDD)" class="px-1 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-center">
+                <a href="https://www.google.com/search?q=${encodeURIComponent('site:jor.rdd.edu.iq "' + cleanJournalTitle + '"')}" target="_blank" rel="noopener noreferrer" title="3. بحث عن المجلة في موقع وزارة التعليم العالي (RDD)" class="px-1 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-center">
                   <i class="fa-solid fa-magnifying-glass text-[8px]"></i> RDD  فحص
                 </a>
-                <a href="https://beallslist.net/" target="_blank" title="4. دور النشر في Beall's List" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
+                <a href="https://beallslist.net/" target="_blank" rel="noopener noreferrer" title="4. دور النشر في Beall's List" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
                   Beall دور
                 </a>
-                <a href="https://beallslist.net/standalone-journals/" target="_blank" title="5. المجلات  في Beall's List" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
+                <a href="https://beallslist.net/standalone-journals/" target="_blank" rel="noopener noreferrer" title="5. المجلات  في Beall's List" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
                   Beall مجلات
                 </a>
-                <a href="https://jor.rdd.edu.iq/dis_pub.php" target="_blank" title="6. دور النشر المرفوضة في وزارة التعليم العالي (RDD)" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
+                <a href="https://jor.rdd.edu.iq/dis_pub.php" target="_blank" rel="noopener noreferrer" title="6. دور النشر المرفوضة في وزارة التعليم العالي (RDD)" class="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-center">
                   RDD دور
                 </a>
               </div>
@@ -3446,13 +3453,13 @@
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-3 text-center font-bold font-mono text-slate-600 bg-slate-50/50">${item.seq || (idx + 1)}</td>
+            <td class="py-3 px-3 text-center font-bold font-mono text-slate-600 bg-slate-50/50">${escapeHtml(item.seq || (idx + 1))}</td>
             <td class="py-3 px-3">
               <div class="font-bold text-slate-900 leading-snug mb-1">${escapeHtml(item.title)}</div>
               <div class="flex items-center gap-2 text-[11px] text-slate-500">
                 <span class="text-primary-700 font-semibold"><i class="fa-solid fa-user-pen ml-1"></i>${escapeHtml(item.authorName)}</span>
                 <span>• تسلسل: ${escapeHtml(item.authorOrder)}</span>
-                <span>• تاريخ: ${formatPublishDate(item.publishDate)}</span>
+                <span>• تاريخ: ${escapeHtml(formatPublishDate(item.publishDate))}</span>
               </div>
             </td>
             <td class="py-3 px-3">
@@ -3477,7 +3484,7 @@
                 <div class="flex flex-col items-center justify-center">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
                     <i class="fa-solid ${item.isScopusCovered ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[10px]"></i>
-                    ${item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس')}
+                    ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
                   </span>
                   <span class="text-[10px] text-slate-500 font-semibold mt-1 font-mono">
                     ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
@@ -3500,7 +3507,7 @@
               </div>
             </td>
             <td class="py-3 px-3 text-center">
-              <a href="${scholarUrl}" target="_blank" 
+              <a href="${escapeHtml(scholarUrl)}" target="_blank" rel="noopener noreferrer"
                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-primary-700 text-[10px] font-bold transition border border-slate-200 shadow-2xs">
                 <i class="fa-brands fa-google text-amber-500"></i>
                 <span>بحث في  Scholar</span>
@@ -3609,7 +3616,7 @@
 
         return `
           <tr style="page-break-inside:avoid;break-inside:avoid;${idx % 2 === 0 ? 'background:#ffffff;' : 'background:#f8fafc;'}">
-            <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;font-weight:bold;font-family:monospace;font-size:11px;">${item.seq || (idx + 1)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;font-weight:bold;font-family:monospace;font-size:11px;">${escapeHtml(item.seq || (idx + 1))}</td>
             <td style="border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;">
               <div style="font-weight:800;color:#0f172a;font-size:11.5px;line-height:1.4;margin-bottom:3px;">${escapeHtml(item.title)}</div>
               <div style="font-size:10.5px;color:#475569;">
@@ -3633,7 +3640,7 @@
                 </div>
               ` : `
                 <div style="font-weight:800;font-size:10px;color:${item.isScopusCovered ? '#15803d' : '#b91c1c'};margin-bottom:2px;">
-                  ${item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس')}
+                  ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
                 </div>
                 <div style="font-size:9.5px;color:#475569;font-weight:700;direction:rtl;">
                   ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
@@ -3956,6 +3963,16 @@
 
     function saveSettings() {
       const url = document.getElementById("setting-script-url").value.trim();
+      const allowedUrl = "https://uok-research-integrity-api.uok-physplan.workers.dev";
+      if (url !== allowedUrl) {
+        Swal.fire({
+          icon: 'error',
+          title: 'رابط غير مصرح به',
+          text: 'يُسمح فقط باستخدام رابط الخادم الرسمي المعتمد للمنظومة.',
+          confirmButtonText: 'حسناً'
+        });
+        return;
+      }
       appState.scriptUrl = url;
       localStorage.setItem('uok_script_url', url);
       closeSettingsModal();
@@ -4490,6 +4507,8 @@
         cancelButtonColor: '#64748b'
       }).then((result) => {
         if (result.isConfirmed) {
+          const archiveKey = getCollegeArchiveKey();
+          if (archiveKey) localStorage.removeItem(archiveKey);
           if (appState.scriptUrl && appState.sessionToken) {
             fetch(appState.scriptUrl, {
               method: 'POST',
