@@ -107,6 +107,68 @@
         width: 100%;
       }
     }
+    .ssc-modal-backdrop {
+      background: radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.16), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(244, 114, 182, 0.14), transparent 45%),
+                  rgba(10, 10, 18, 0.78);
+      backdrop-filter: blur(8px);
+    }
+    .ssc-01 {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .ssc-01__card {
+      background: linear-gradient(145deg, #1d1c29 0%, #15141e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(168, 85, 247, 0.14);
+      color: #f1f5f9;
+      position: relative;
+    }
+    .ssc-01__top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ssc-01__ring {
+      padding: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #f472b6 0%, #c084fc 50%, #6366f1 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.25);
+    }
+    .ssc-01__avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      background: #232231;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .ssc-01__lines {
+      flex: 1;
+      min-width: 0;
+    }
+    .ssc-01__stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .ssc-01__stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-primary-500 selection:text-white">
@@ -207,6 +269,10 @@
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-200"></span>
             </span>
+          </button>
+
+          <button id="btn-open-about" onclick="openAboutModal()" title="حول المنظومة" aria-label="حول المنظومة" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-white/90 hover:border-white bg-white/10 hover:bg-white/20 text-white transition active:scale-95 shadow-sm">
+            <i class="fa-solid fa-exclamation text-xs sm:text-sm font-black"></i>
           </button>
 
           <button onclick="handleSystemLogout()" title="تسجيل الخروج " class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 hover:text-white text-xs sm:text-sm font-semibold transition active:scale-95">
@@ -867,6 +933,111 @@
   </div>
 
 
+
+  <div id="modal-about-system" onclick="if(event.target===this) closeAboutModal()" class="fixed inset-0 z-[90] flex items-center justify-center p-4 ssc-modal-backdrop hidden transition-opacity">
+    <section class="ssc-01" aria-label="معلومات منظومة فحص البحوث">
+      <div class="ssc-01__card">
+        <button type="button" onclick="closeAboutModal()" title="إغلاق" class="absolute top-4 left-4 w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- الصفحة الأولى: نبذة عن المنظومة -->
+        <div id="ssc-page-1">
+          <div class="ssc-01__top">
+            <div class="ssc-01__ring">
+              <div class="ssc-01__avatar p-1.5 bg-white">
+                <img id="ssc-about-logo" src="" alt="شعار الجامعة" class="w-full h-full object-contain rounded-full">
+              </div>
+            </div>
+            <div class="ssc-01__lines text-right">
+              <h3 class="text-base font-extrabold text-white leading-snug">منظومة فحص البحوث</h3>
+              <p class="text-xs text-purple-300 font-semibold mt-0.5">كلية التخطيط العمراني — جامعة الكوفة</p>
+              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">خدمة مجانية متكاملة</span>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-xs sm:text-[13px] text-slate-200 leading-7 text-right">
+            منظومة فحص البحوث هي خدمة مجانية مقدمة من قبل كلية التخطيط العمراني لفحص البحوث المنشورة بشكل تلقائي عبر بوابة المجلات العراقية وموقع وزارة التعليم العالي.
+          </div>
+
+          <div class="ssc-01__stats">
+            <div class="ssc-01__stat">
+              <div class="text-[11px] font-bold text-pink-300">Scopus</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">تغطية عالمية</div>
+            </div>
+            <div class="ssc-01__stat">
+              <div class="text-[11px] font-bold text-purple-300">IASJ</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">المجلات العراقية</div>
+            </div>
+            <div class="ssc-01__stat">
+              <div class="text-[11px] font-bold text-indigo-300">RDD</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">وزارة التعليم العالي</div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <span class="text-[10px] text-slate-400">1 / 2</span>
+            <button type="button" onclick="switchAboutPage(2)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-500/80 to-purple-600/80 hover:from-pink-500 hover:to-purple-600 text-white text-xs font-bold shadow-md transition active:scale-95">
+              <span>التالي</span>
+              <i class="fa-solid fa-arrow-left text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- الصفحة الثانية: المطور والمشرف على المنظومة -->
+        <div id="ssc-page-2" class="hidden">
+          <div class="text-right mb-4">
+            <h3 class="text-sm font-extrabold text-white">فريق الإشراف والتطوير</h3>
+            <p class="text-[11px] text-purple-300">كلية التخطيط العمراني — جامعة الكوفة</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <!-- إطار المطور -->
+            <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex flex-col items-center text-center">
+              <div class="ssc-01__ring mb-2.5">
+                <div class="ssc-01__avatar">
+                  <img id="ssc-dev-photo" src="" alt="صورة المطور" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                  <i class="fa-solid fa-code text-xl text-purple-300"></i>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold text-pink-300 mb-0.5">المطور</span>
+              <h4 id="ssc-dev-name" class="text-xs font-extrabold text-white">اسم المطور</h4>
+              <p id="ssc-dev-bio" class="mt-1.5 w-full min-h-[34px] px-2 py-1 rounded-lg bg-white/[0.03] border border-white/[0.06] text-[10px] text-slate-300 leading-relaxed">
+                مجال للنص أسفل الصورة
+              </p>
+            </div>
+
+            <!-- إطار المشرف على المنظومة -->
+            <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex flex-col items-center text-center">
+              <div class="ssc-01__ring mb-2.5">
+                <div class="ssc-01__avatar">
+                  <img id="ssc-sup-photo" src="" alt="صورة المشرف" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                  <i class="fa-solid fa-user-tie text-xl text-indigo-300"></i>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold text-purple-300 mb-0.5">المشرف على المنظومة</span>
+              <h4 id="ssc-sup-name" class="text-xs font-extrabold text-white">اسم المشرف</h4>
+              <p id="ssc-sup-bio" class="mt-1.5 w-full min-h-[34px] px-2 py-1 rounded-lg bg-white/[0.03] border border-white/[0.06] text-[10px] text-slate-300 leading-relaxed">
+                مجال للنص أسفل الصورة
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <button type="button" onclick="switchAboutPage(1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition active:scale-95">
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              <span>السابق</span>
+            </button>
+            <span class="text-[10px] text-slate-400">2 / 2</span>
+            <button type="button" onclick="closeAboutModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition active:scale-95">
+              إغلاق
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
 
   <script>
     // حالة التطبيق
@@ -4533,6 +4704,34 @@
         passInput.type = 'password';
         eyeIcon.classList.remove('fa-eye-slash');
         eyeIcon.classList.add('fa-eye');
+      }
+    }
+
+    function openAboutModal() {
+      const modal = document.getElementById('modal-about-system');
+      const logoEl = document.getElementById('ssc-about-logo');
+      if (logoEl && window.UOK_LOGO) {
+        logoEl.src = window.UOK_LOGO;
+      }
+      switchAboutPage(1);
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAboutModal() {
+      const modal = document.getElementById('modal-about-system');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchAboutPage(pageNum) {
+      const p1 = document.getElementById('ssc-page-1');
+      const p2 = document.getElementById('ssc-page-2');
+      if (!p1 || !p2) return;
+      if (pageNum === 2) {
+        p1.classList.add('hidden');
+        p2.classList.remove('hidden');
+      } else {
+        p2.classList.add('hidden');
+        p1.classList.remove('hidden');
       }
     }
 
