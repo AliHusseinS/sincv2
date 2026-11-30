@@ -209,7 +209,6 @@
               <i id="icon-login-eye" class="fa-solid fa-eye text-sm"></i>
             </button>
           </div>
-          <!-- رسالة الخطأ عند إدخال رمز خاطئ -->
           <p id="login-error-msg" class="text-xs text-rose-400 font-bold mt-2 pr-1 hidden flex items-center gap-1.5">
             <i class="fa-solid fa-circle-exclamation"></i>
             <span id="login-error-text">كلمة المرور  غير صحيحة ! يرجى المحاولة مرة أخرى.</span>
@@ -229,7 +228,6 @@
   </div>
 
 
-  <!-- ================= الشريط العلوي (Navbar) ================= -->
   <header class="bg-gradient-to-r from-primary-900 via-primary-800 to-slate-900 text-white shadow-xl sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 py-2.5 sm:py-0 sm:min-h-[5rem]">
@@ -255,7 +253,6 @@
             <span id="nav-reports-badge" class="hidden px-1.5 py-0.2 rounded-full bg-white/25 text-[10px] font-bold">0</span>
           </button>
 
-          <!-- زر سجل المحاضر -->
           <button id="btn-open-archive" onclick="openArchiveModal()" class="relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold transition-all duration-200 hover:shadow-md active:scale-95">
             <i class="fa-solid fa-lock text-amber-400"></i>
             <span class="hidden sm:inline">سجل المحاضر</span>
@@ -297,7 +294,6 @@
         <label class="block text-slate-700 font-bold mb-4 text-center text-lg">اختر أحد الأقسام / الفروع التالية:</label>
         
         <div id="dept-selection-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-          <!-- يتم توليد الأقسام تلقائياً حسب الكلية المسجلة -->
         </div>
 
         <div class="text-center">
@@ -623,7 +619,7 @@
           </button>
           <button id="btn-print-inspection-report" onclick="printInspectionReport()" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
             <i class="fa-solid fa-print"></i>
-            <span>طباعة تقرير الفحص</span>
+            <span>طباعة نتائج الفحص</span>
           </button>
           <button onclick="closeResearchCheckerModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-95">
             <i class="fa-solid fa-arrow-right"></i>
@@ -707,7 +703,6 @@
         </div>
       </div>
 
-      <!-- تذييل الواجهة -->
       <div class="mt-6 p-4 bg-white border border-slate-200 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-shield-halved text-emerald-600"></i>
@@ -765,7 +760,6 @@
   <div id="modal-reports" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity p-2 sm:p-4">
     <div class="bg-white rounded-2xl sm:rounded-3xl max-w-5xl w-full p-4 sm:p-8 shadow-2xl border border-slate-100 max-h-[92vh] flex flex-col">
       
-      <!-- ترويسة المودال -->
       <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xl shadow-sm">
@@ -802,7 +796,6 @@
         </div>
       </div>
 
-      <!-- جدول المحاضر -->
       <div class="overflow-x-auto overflow-y-auto custom-scroll flex-1 border border-slate-200 rounded-2xl">
         <table class="w-full min-w-[640px] text-right text-xs border-collapse">
           <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 shadow-sm z-10">
@@ -833,7 +826,6 @@
   <div id="modal-archive" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
     <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 mx-4 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col">
       
-      <!-- ترويسة المودال -->
       <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
@@ -941,7 +933,6 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <!-- الصفحة الأولى: نبذة عن المنظومة -->
         <div id="ssc-page-1">
           <div class="ssc-01__top">
             <div class="ssc-01__ring">
@@ -984,14 +975,12 @@
           </div>
         </div>
 
-        <!-- الصفحة الثانية: المطور والمشرف على المنظومة -->
         <div id="ssc-page-2" class="hidden">
           <div class="text-right mb-4">
             <h3 class="text-sm font-extrabold text-white"> الإشراف والتطوير</h3>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <!-- إطار المطور -->
             <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex flex-col items-center text-center">
               <div class="ssc-01__ring mb-2.5">
                 <div class="ssc-01__avatar">
@@ -1006,7 +995,6 @@
               </p>
             </div>
 
-            <!-- إطار المشرف على المنظومة -->
             <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex flex-col items-center text-center">
               <div class="ssc-01__ring mb-2.5">
                 <div class="ssc-01__avatar">
@@ -1035,7 +1023,6 @@
           </div>
         </div>
 
-        <!-- الصفحة الثالثة: تعليمات (فيديو توضيحي) -->
         <div id="ssc-page-3" class="hidden">
           <div class="text-right mb-3">
             <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
@@ -1139,7 +1126,6 @@
         });
       }
 
-      // مزامنة اختيار القائمة المنسدلة مع حقل المجلة
       const selectJournalElem = document.getElementById("input-journal-select");
       if (selectJournalElem) {
         selectJournalElem.addEventListener("change", (e) => {
@@ -1218,7 +1204,6 @@
       }
     }
 
-    // 1. الانتقال من خطوة اختيار القسم إلى استمارة الإدخال
     function proceedToForm() {
       const selectedRadio = document.querySelector('input[name="dept_selection"]:checked');
       if (!selectedRadio) {
@@ -1443,7 +1428,6 @@
       filterReportsModalList();
     }
 
-    // مزامنة هادئة مع السيرفر (معزولة لكل كلية)
     async function fetchReportsFromServerQuietly() {
       if (!appState.scriptUrl || !appState.sessionToken || !appState.college) return;
       try {
@@ -1534,7 +1518,6 @@
 
         updateDeptView();
 
-        // الانتقال إلى الاستمارة وجدول البحوث
         document.getElementById("step-select-department").classList.add("hidden");
         document.getElementById("step-main-form").classList.remove("hidden");
         closeReportsModal();
@@ -1609,7 +1592,6 @@
       }
     }
 
-    // إلغاء وضع التعديل
     function cancelEditingReport() {
       Swal.fire({
         title: 'إلغاء وضع تعديل البيانات؟',
@@ -1668,7 +1650,6 @@
       document.getElementById("input-publish-date").value = item.publishDate || "";
       document.getElementById("input-link").value = item.link || "";
 
-      // تعديل مظهر زر الإضافة إلى حفظ التعديلات
       const submitText = document.getElementById("btn-add-item-text");
       const submitIcon = document.getElementById("btn-add-item-icon");
       if (submitText) submitText.textContent = "حفظ تعديلات البحث";
@@ -1677,7 +1658,6 @@
       const cancelEditBtn = document.getElementById("btn-cancel-item-edit");
       if (cancelEditBtn) cancelEditBtn.classList.remove("hidden");
 
-      // التمرير بسلاسة للاستمارة
       document.getElementById("research-form").scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -2048,11 +2028,11 @@
         if (predCheck && predCheck.isPredatory) {
           const warnRes = await Swal.fire({
             icon: 'warning',
-            title: '⚠️ تحذير: مجلة أو دار نشر مرفوضة!',
+            title: ' تحذير: مجلة أو دار نشر مرفوضة!',
             html: `<div style="direction:rtl;text-align:right;font-size:13px;line-height:1.7;">
               تم العثور على <strong>${escapeHtml(predCheck.name)}</strong> ضمن:<br>
               <span style="color:#be123c;font-weight:bold;">${escapeHtml(predCheck.sourceName)}</span><br><br>
-              هل ترغب في المتابعة وإضافة هذا البحث إلى الجدول رغم التحذير؟
+              هل ترغب في المتابعة وإضافة هذا البحث إلى الجدول ؟
             </div>`,
             showCancelButton: true,
             confirmButtonText: 'نعم، إضافة  ',
@@ -2363,7 +2343,6 @@
       const n = items.length;
       if (n === 0) return [[]];
 
-      // 4 بحوث أو أقل تتسع مع التواقيع في صفحة واحدة بدون انقسام
       if (n <= 4) {
         return [items];
       }
@@ -2497,7 +2476,6 @@
       `;
     }
 
-        // ===== دالة بناء نافذة الطباعة/PDF بمحرك المتصفح الأصلي (يدعم العربية وتوزيع الصفحات بشكل مثالي) =====
     async function openPdfPrintWindow(generatedId) {
       let targetItems = appState.researchList;
       let targetDept = appState.selectedDepartment;
@@ -2767,7 +2745,7 @@
         Swal.fire({
           icon: 'warning',
           title: 'انتهت الجلسة',
-          text: 'يرجى تسجيل الدخول برمز الكلية أولاً.',
+          text: 'يرجى تسجيل الدخول   .',
           confirmButtonText: 'حسناً'
         });
         return;
@@ -2819,14 +2797,12 @@
         }
       }
 
-      // حفظ محلي معزول للكلية
       saveReportToLocalStorage(generatedId, appState.selectedDepartment, appState.researchList);
 
       showSuccessModal(generatedId, appState.selectedDepartment);
 
       await openPdfPrintWindow(generatedId);
 
-      // تجهيز وتصدير ملف فحص المحضر تلقائياً مع المحضر
       currentInspectedReport = {
         reportId: generatedId,
         department: appState.selectedDepartment,
@@ -2938,7 +2914,7 @@
         Swal.fire({
           icon: 'warning',
           title: 'لا توجد بيانات ',
-          text: 'أضف بحثاً واحداً على الأقل قبل تنزيل تقرير الفحص.',
+          text: 'أضف بحثاً واحداً على الأقل قبل تنزيل نتائج الفحص.',
           confirmButtonText: 'حسناً'
         });
         return;
@@ -3292,7 +3268,6 @@
       executeReportInspection();
     }
 
-    // فحص المحضر بالاعتماد على رقم المحضر (Report ID)
     async function executeReportInspection() {
       const queryId = document.getElementById("checker-report-id-input").value.trim();
       if (!queryId) {
@@ -3477,7 +3452,7 @@
                 <span class="text-xs text-slate-400 font-semibold">رقم المحضر:</span>
                 <span class="font-mono font-bold text-sm sm:text-base text-primary-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">${escapeHtml(report.reportId)}</span>
               </div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1">تقرير الفحص</h3>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1">نتائج الفحص</h3>
             </div>
           </div>
           <div class="flex items-center gap-2 text-xs">
@@ -3547,7 +3522,6 @@
         const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent('"' + (item.title || '').trim() + '"')}`;
         const cleanJournalTitle = (item.journal || '').replace(/[–—_\-\/\\()\[\]«»]/g, ' ').replace(/\s+/g, ' ').trim();
 
-        // خلية فحص واعتمادية IASJ
         let iasjCellHtml = '';
         if ((isIntl || isArab) && !hasIasjLink) {
           iasjCellHtml = `
@@ -3658,7 +3632,6 @@
           `;
         }
 
-        // نتيجة التدقيق والرصانة
         let verdictBadge = '';
         if (predatoryCheck && predatoryCheck.isPredatory) {
           verdictBadge = `
@@ -3768,7 +3741,6 @@
 
     }
 
-    // طباعة وتصدير تقرير فحص المجلات والبحوث كملف PDF
     function printInspectionReport() {
       if (!currentInspectedReport) {
         Swal.fire({
@@ -3907,7 +3879,6 @@
         `;
       });
 
-      // تقسيم صفوف الفحص بحيث تحتوي الصفحة الأخيرة دائماً على بحثين على الأقل مع التواقيع (أو بحث واحد إذا كان الإجمالي 1)
       const inspectPages = (function(allRows) {
         const n = allRows.length;
         if (n <= 5) return [allRows];
@@ -3970,7 +3941,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>تقرير الفحص - ${escapeHtml(report.reportId)}</title>
+  <title>نتائج الفحص - ${escapeHtml(report.reportId)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -4107,7 +4078,7 @@
           </div>
         </td>
         <td style="width:34%;text-align:center;vertical-align:middle;">
-          <h1 style="font-size:16px;font-weight:900;color:#0f172a;margin-bottom:0;">تقرير الفحص</h1>
+          <h1 style="font-size:16px;font-weight:900;color:#0f172a;margin-bottom:0;">نتائج الفحص</h1>
           ${totalInspectPages > 1 ? `<div style="font-size:10px;color:#64748b;margin-top:2px;">صفحة ${pageNum} من ${totalInspectPages}</div>` : ''}
         </td>
         <td style="width:33%;vertical-align:middle;text-align:left;">
@@ -4218,7 +4189,7 @@
         Swal.fire({
           icon: 'error',
           title: 'رابط غير مصرح به',
-          text: 'يُسمح فقط باستخدام رابط الخادم الرسمي المعتمد للمنظومة.',
+          text: '    server security warning!! .',
           confirmButtonText: 'حسناً'
         });
         return;
@@ -4230,7 +4201,7 @@
         toast: true,
         position: 'top-start',
         icon: 'success',
-        title: 'تم حفظ رابط الإعدادات بنجاح',
+        title: 'تم حفظ  الإعدادات بنجاح',
         showConfirmButton: false,
         timer: 1500
       });
@@ -4381,7 +4352,6 @@
         syncMsg.classList.remove('hidden');
       }
 
-      // تغيير أيقونة زر المزامنة إلى الدوران
       const syncBtn = document.getElementById('btn-sync-catalogs');
       if (syncBtn) {
         syncBtn.disabled = true;
@@ -4431,7 +4401,6 @@
         });
         console.warn('manualSyncCatalogs error:', err);
       } finally {
-        // استعادة زر المزامنة
         if (syncBtn) {
           syncBtn.disabled = false;
           syncBtn.innerHTML = `<i class="fa-solid fa-rotate"></i><span>تم التحديث</span>`;
@@ -4439,10 +4408,7 @@
       }
     }
 
-    /**
-     * تحميل التحديثات المخزنة محلياً في localStorage عند بدء تشغيل الصفحة
-     * (تعمل offline حتى بدون اتصال بالسيرفر)
-     */
+ 
     function loadLocalCatalogCache() {
       try {
         const cached = localStorage.getItem('uok_custom_predatory');
@@ -4457,19 +4423,15 @@
       }
     }
 
-    // دالة مساعدة لمنع XSS
     
-    // دالة تنسيق تاريخ النشر من أي صيغة (ISO مع توقيت، أو YYYY-MM) إلى YYYY-MM منضبط
     function formatPublishDate(raw) {
       if (!raw) return '-';
       const str = String(raw).trim();
       if (!str || str === 'null' || str === 'undefined') return '-';
 
-      // معالجة تواريخ ISO أو المحتوية على توقيت (مثل 2025-11-30T21:00:00.000Z)
       if (str.includes('T') || str.includes('Z') || str.includes('GMT') || str.includes(':')) {
         const d = new Date(str);
         if (!isNaN(d.getTime())) {
-          // مراعاة فارق التوقيت (UTC vs GMT+3) إذا كانت الساعة ليلاً للتقريب للشهر الفعلي الصحيح
           const adj = new Date(d.getTime() + (d.getUTCHours() >= 18 ? 6 * 3600 * 1000 : 0));
           const y = adj.getFullYear();
           const m = String(adj.getMonth() + 1).padStart(2, '0');
@@ -4477,17 +4439,14 @@
         }
       }
 
-      // إذا كانت الصيغة YYYY-MM
       if (/^\d{4}-\d{2}$/.test(str)) {
         return str;
       }
 
-      // إذا كانت الصيغة YYYY-MM-DD
       if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
         return str.substring(0, 7);
       }
 
-      // تنظيف أي توقيت زائد كخيار احتياطي
       return str.replace(/T.*$/, '').trim();
     }
 
@@ -4618,7 +4577,6 @@
     }
   
     // =====================================================================
-    // بوابة المصادقة الآمنة عبر Google Apps Script
     // =====================================================================
     async function checkPortalAuth() {
       const token = sessionStorage.getItem('uok_session_token');
@@ -4632,7 +4590,6 @@
           applyCollegeContext(college);
           if (loginScreen) loginScreen.classList.add('hidden');
 
-          // التحقق من صلاحية الجلسة مع الخادم في الخلفية
           if (appState.scriptUrl) {
             const res = await fetch(appState.scriptUrl, {
               method: 'POST',
@@ -4735,7 +4692,7 @@
           passInput.select();
         }
       } catch (e) {
-        if (errText) errText.textContent = 'تعذر الاتصال بالخادم، يرجى التحقق من الإنترنت أو رابط Google Script.';
+        if (errText) errText.textContent = 'تعذر الاتصال بالخادم، يرجى التحقق من الإنترنت    .';
         if (errEl) errEl.classList.remove('hidden');
       } finally {
         if (loginBtn) {
@@ -4786,7 +4743,6 @@
       }
     }
 
-    // ضع رابط فيديو اليوتيوب التوضيحي هنا (مثال: https://www.youtube.com/watch?v=XXXX أو https://youtu.be/XXXX)
     const ABOUT_YOUTUBE_URL = "https://youtu.be/pZajqhJPZ7w";
 
     function extractYoutubeVideoId(url) {
