@@ -413,7 +413,7 @@
               <input type="text" id="input-title" required placeholder="أدخل العنوان الكامل للبحث " class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
             </div>
 
-            <div class="md:col-span-2">
+            <div>
               <label class="block text-xs font-bold text-slate-600 mb-1.5 flex items-center justify-between">
                 <span>اسم المجلة / جهة النشر <span class="text-rose-500">*</span></span>
                 <span id="journal-mode-indicator" class="text-[11px] text-slate-400 font-normal"></span>
@@ -443,6 +443,20 @@
                 <div class="flex-1">
                   <span class="font-bold block text-rose-900">تنبيه : مجلة / دار نشر غير معتمدة!</span>
                   <span id="journal-predatory-alert-text" class="text-[11px] text-rose-700 block mt-0.5"></span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                دار النشر <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="input-publisher" required placeholder="اسم دار النشر..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <div id="publisher-predatory-alert" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-800 flex items-start gap-2 shadow-sm transition-all">
+                <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5 text-sm shrink-0"></i>
+                <div class="flex-1">
+                  <span class="font-bold block text-rose-900">تنبيه : مجلة / دار نشر غير معتمدة!</span>
+                  <span id="publisher-predatory-alert-text" class="text-[11px] text-rose-700 block mt-0.5"></span>
                 </div>
               </div>
             </div>
@@ -687,6 +701,7 @@
                     <th class="py-3.5 px-3 text-center w-10 border-b border-slate-800">ت</th>
                     <th class="py-3.5 px-3 border-b border-slate-800 min-w-[220px]">عنوان البحث / اسم الباحث</th>
                     <th class="py-3.5 px-3 border-b border-slate-800 min-w-[160px]">اسم المجلة </th>
+                    <th class="py-3.5 px-3 border-b border-slate-800 text-center min-w-[130px]">دار النشر</th>
                     <th class="py-3.5 px-3 border-b border-slate-800 text-center min-w-[145px]">Scopus coverage</th>
                     <th class="py-3.5 px-3 border-b border-slate-800 text-center min-w-[150px]">صنف المجلة </th>
                     <th class="py-3.5 px-3 border-b border-slate-800 text-center min-w-[180px]">فحص المجلة ودار النشر </th>
@@ -1136,18 +1151,7 @@
       if (journalInput) {
         journalInput.addEventListener("input", () => {
           const val = journalInput.value.trim();
-          const predAlert = document.getElementById("journal-predatory-alert");
-          const predText = document.getElementById("journal-predatory-alert-text");
-          if (predAlert && predText) {
-            const pred = (typeof checkPredatoryStatus === 'function') ? checkPredatoryStatus(val) : null;
-            if (pred && pred.isPredatory) {
-              predAlert.classList.remove("hidden");
-              predText.textContent = `المجلة مطابقة لـ "${pred.name}" المدرجة في (${pred.sourceName})`;
-            } else {
-              predAlert.classList.add("hidden");
-              predText.textContent = "";
-            }
-          }
+          updatePredatoryInputAlert(val, "journal-predatory-alert", "journal-predatory-alert-text", "المجلة");
           if (citeScoreLookupTimer) clearTimeout(citeScoreLookupTimer);
           citeScoreLookupTimer = setTimeout(() => {
             syncCiteScoreFromApi();
@@ -1160,6 +1164,13 @@
         journalInput.addEventListener("change", () => {
           if (citeScoreLookupTimer) clearTimeout(citeScoreLookupTimer);
           syncCiteScoreFromApi();
+        });
+      }
+
+      const publisherInput = document.getElementById("input-publisher");
+      if (publisherInput) {
+        publisherInput.addEventListener("input", () => {
+          updatePredatoryInputAlert(publisherInput.value.trim(), "publisher-predatory-alert", "publisher-predatory-alert-text", "دار النشر");
         });
       }
 
@@ -1523,6 +1534,8 @@
           seq: idx + 1,
           title: it.title || '',
           journal: it.journal || '',
+          publisher: getItemPublisher(it),
+          issn: getItemPublisher(it).slice(0, 50),
           journalCategory: it.journalCategory || 'مجلة عالمية',
           citeScore: (it.citeScore !== undefined && it.citeScore !== null && it.citeScore !== '') ? String(it.citeScore) : '0',
           researchType: it.researchType || 'منفرد',
@@ -1657,6 +1670,12 @@
       } else {
         const textInput = document.getElementById("input-journal");
         if (textInput) textInput.value = item.journal || "";
+      }
+
+      const pubInput = document.getElementById("input-publisher");
+      if (pubInput) {
+        pubInput.value = getItemPublisher(item);
+        updatePredatoryInputAlert(pubInput.value.trim(), "publisher-predatory-alert", "publisher-predatory-alert-text", "دار النشر");
       }
 
       document.getElementById("input-citescore").value = item.citeScore || "0";
@@ -2026,6 +2045,37 @@
       }
     }
 
+    function updatePredatoryInputAlert(val, alertId, textId, labelPrefix) {
+      const predAlert = document.getElementById(alertId);
+      const predText = document.getElementById(textId);
+      if (!predAlert || !predText) return;
+      const pred = (val && typeof checkPredatoryStatus === 'function') ? checkPredatoryStatus(val) : null;
+      if (pred && pred.isPredatory) {
+        predAlert.classList.remove("hidden");
+        predText.textContent = `${labelPrefix} مطابقة لـ "${pred.name}" المدرجة في (${pred.sourceName})`;
+      } else {
+        predAlert.classList.add("hidden");
+        predText.textContent = "";
+      }
+    }
+
+    function getItemPublisher(item) {
+      if (!item) return '';
+      return String(item.publisher || item.issn || '').trim();
+    }
+
+    function getPublisherApprovalResult(item) {
+      const pub = getItemPublisher(item);
+      const pred = (pub && typeof checkPredatoryStatus === 'function') ? checkPredatoryStatus(pub) : null;
+      const isRejected = Boolean(pred && pred.isPredatory);
+      return {
+        publisher: pub,
+        isApproved: !isRejected,
+        label: isRejected ? 'دار نشر غير معتمد' : 'دار نشر معتمد',
+        predatory: pred
+      };
+    }
+
     function handleJournalCategoryChange() {
       const catSelect = document.getElementById("input-journal-category");
       const citeInput = document.getElementById("input-citescore");
@@ -2089,20 +2139,13 @@
           modeIndicator.innerHTML = '<span class="text-slate-400"></span>';
         }
         if (textInput && textInput.value) {
-          const pred = (typeof checkPredatoryStatus === 'function') ? checkPredatoryStatus(textInput.value.trim()) : null;
-          const predAlert = document.getElementById("journal-predatory-alert");
-          const predText = document.getElementById("journal-predatory-alert-text");
-          if (predAlert && predText) {
-            if (pred && pred.isPredatory) {
-              predAlert.classList.remove("hidden");
-              predText.textContent = `المجلة مطابقة لـ "${pred.name}" المدرجة في (${pred.sourceName})`;
-            } else {
-              predAlert.classList.add("hidden");
-              predText.textContent = "";
-            }
-          }
+          updatePredatoryInputAlert(textInput.value.trim(), "journal-predatory-alert", "journal-predatory-alert-text", "المجلة");
           syncCiteScoreFromApi();
         }
+      }
+      const pubInputEl = document.getElementById("input-publisher");
+      if (pubInputEl) {
+        updatePredatoryInputAlert(pubInputEl.value.trim(), "publisher-predatory-alert", "publisher-predatory-alert-text", "دار النشر");
       }
     }
 
@@ -2134,25 +2177,35 @@
         }
       }
 
+      const publisherInput = document.getElementById("input-publisher");
+      const publisher = publisherInput ? publisherInput.value.trim() : "";
+
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
       }
 
-      if (journalCategory !== "مجلة محلية" && typeof checkPredatoryStatus === 'function') {
-        const predCheck = checkPredatoryStatus(journal);
-        if (predCheck && predCheck.isPredatory) {
+      if (typeof checkPredatoryStatus === 'function') {
+        const predCheck = (journalCategory !== "مجلة محلية") ? checkPredatoryStatus(journal) : null;
+        const pubPredCheck = publisher ? checkPredatoryStatus(publisher) : null;
+        const flagged = [];
+        if (predCheck && predCheck.isPredatory) flagged.push(predCheck);
+        if (pubPredCheck && pubPredCheck.isPredatory) flagged.push(pubPredCheck);
+
+        if (flagged.length > 0) {
+          const flaggedHtml = flagged.map(f =>
+            `تم العثور على <strong>${escapeHtml(f.name)}</strong> ضمن:<br><span style="color:#be123c;font-weight:bold;">${escapeHtml(f.sourceName)}</span>`
+          ).join('<br><br>');
           const warnRes = await Swal.fire({
             icon: 'warning',
             title: ' تحذير: مجلة أو دار نشر مرفوضة!',
             html: `<div style="direction:rtl;text-align:right;font-size:13px;line-height:1.7;">
-              تم العثور على <strong>${escapeHtml(predCheck.name)}</strong> ضمن:<br>
-              <span style="color:#be123c;font-weight:bold;">${escapeHtml(predCheck.sourceName)}</span><br><br>
+              ${flaggedHtml}<br><br>
               هل ترغب في المتابعة وإضافة هذا البحث إلى الجدول ؟
             </div>`,
             showCancelButton: true,
             confirmButtonText: 'نعم، إضافة  ',
-            cancelButtonText: 'إلغاء ومراجعة المجلة',
+            cancelButtonText: 'إلغاء ومراجعة البيانات',
             confirmButtonColor: '#dc2626',
             cancelButtonColor: '#0f172a'
           });
@@ -2204,6 +2257,8 @@
         seq: seq,
         title: title,
         journal: journal,
+        publisher: publisher,
+        issn: publisher.slice(0, 50),
         journalCategory: journalCategory,
         citeScore: citeScore,
         researchType: researchType,
@@ -2260,6 +2315,10 @@
     function resetFormInputs() {
       document.getElementById("input-title").value = "";
       document.getElementById("input-journal").value = "";
+      const pubInputReset = document.getElementById("input-publisher");
+      if (pubInputReset) pubInputReset.value = "";
+      const pubPredAlert = document.getElementById("publisher-predatory-alert");
+      if (pubPredAlert) pubPredAlert.classList.add("hidden");
       const selectElem = document.getElementById("input-journal-select");
       if (selectElem) selectElem.value = "";
       const filterInput = document.getElementById("iasj-search-filter");
@@ -2317,6 +2376,10 @@
         const predBadge = (pred && pred.isPredatory)
           ? `<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300" title="${escapeHtml(pred.sourceName)}"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> ${escapeHtml(pred.sourceName)}</span></div>`
           : '';
+        const pubRes = getPublisherApprovalResult(item);
+        const pubLine = pubRes.publisher
+          ? `<div class="mt-1 text-[11px] font-semibold ${pubRes.isApproved ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(pubRes.publisher)} (${escapeHtml(pubRes.label)})</div>`
+          : '';
         return `
         <tr class="hover:bg-slate-50 transition-colors">
           <td class="py-3 px-3 text-center font-bold text-slate-700 bg-slate-50/50">${escapeHtml(item.seq)}</td>
@@ -2324,6 +2387,7 @@
           <td class="py-3 px-3 text-slate-700">
             ${escapeHtml(item.journal)}
             ${predBadge}
+            ${pubLine}
           </td>
           <td class="py-3 px-3">
             <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold ${getCategoryBadgeStyle(item.journalCategory)}">
@@ -2537,17 +2601,19 @@
 
     function buildPrintTableForChunk(chunkItems, startIdx = 0) {
       if (!chunkItems || chunkItems.length === 0) {
-        return `<table style="width:100%;font-size:11px;border-collapse:collapse;text-align:center;"><tr><td colspan="11" style="padding:18px;text-align:center;color:#64748b;border:1px solid #cbd5e1;">لا توجد بيانات</td></tr></table>`;
+        return `<table style="width:100%;font-size:11px;border-collapse:collapse;text-align:center;"><tr><td colspan="12" style="padding:18px;text-align:center;color:#64748b;border:1px solid #cbd5e1;">لا توجد بيانات</td></tr></table>`;
       }
       const rows = chunkItems.map((item, idx) => {
         const displaySeq = (item.seq !== undefined && item.seq !== null && item.seq !== '' && !isNaN(item.seq)) ? item.seq : (startIdx + idx + 1);
         const displayCite = (item.citeScore !== undefined && item.citeScore !== null && String(item.citeScore).trim() !== '') ? String(item.citeScore).trim() : '-';
         const displayType = (item.researchType !== undefined && item.researchType !== null && String(item.researchType).trim() !== '') ? String(item.researchType).trim() : '-';
+        const pubRes = getPublisherApprovalResult(item);
         return `
         <tr>
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;font-weight:700;background:#f8fafc;">${escapeHtml(displaySeq)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 7px;text-align:right;font-weight:700;color:#0f172a;">${escapeHtml(item.title)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 7px;text-align:right;color:#334155;">${escapeHtml(item.journal)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;font-weight:800;font-size:10px;color:${pubRes.isApproved ? '#15803d' : '#b91c1c'};">${escapeHtml(pubRes.label)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;">${escapeHtml(item.journalCategory)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;font-weight:700;">${escapeHtml(displayCite)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;">${escapeHtml(displayType)}</td>
@@ -2586,15 +2652,16 @@
           <thead>
             <tr style="background:#0f172a;color:white;">
               <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:24px;">ت</th>
-              <th style="border:1px solid #334155;padding:7px 6px;text-align:right;width:24%;">عنوان البحث</th>
-              <th style="border:1px solid #334155;padding:7px 6px;text-align:right;width:15%;">اسم المجلة</th>
-              <th style="border:1px solid #334155;padding:7px 4px;text-align:center;width:10%;">صنف المجلة</th>
-              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:7%;">CiteScore</th>
-              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:7%;">صنف البحث</th>
-              <th style="border:1px solid #334155;padding:7px 6px;text-align:right;width:13%;">اسم التدريسي</th>
-              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:8%;">تسلسل الباحث</th>
-              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:7%;">تاريخ النشر</th>
-              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:12%;">Scopus coverage</th>
+              <th style="border:1px solid #334155;padding:7px 6px;text-align:right;width:21%;">عنوان البحث</th>
+              <th style="border:1px solid #334155;padding:7px 6px;text-align:right;width:13%;">اسم المجلة</th>
+              <th style="border:1px solid #334155;padding:7px 4px;text-align:center;width:9%;">دار النشر</th>
+              <th style="border:1px solid #334155;padding:7px 4px;text-align:center;width:8%;">صنف المجلة</th>
+              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:6%;">CiteScore</th>
+              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:6%;">صنف البحث</th>
+              <th style="border:1px solid #334155;padding:7px 6px;text-align:right;width:12%;">اسم التدريسي</th>
+              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:7%;">تسلسل الباحث</th>
+              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:6%;">تاريخ النشر</th>
+              <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:11%;">Scopus coverage</th>
               <th style="border:1px solid #334155;padding:7px 3px;text-align:center;width:48px;">QR /LINK</th>
             </tr>
           </thead>
@@ -3232,11 +3299,16 @@
       serverRecords.forEach(function(r) {
         if (r.reportId) {
           const existing = map[r.reportId];
-          map[r.reportId] = Object.assign({}, r, {
-            items: (r.items && r.items.length > 0)
-              ? r.items
-              : (existing && existing.items ? existing.items : [])
-          });
+          let mergedItems = (r.items && r.items.length > 0)
+            ? r.items.map(function(srvIt, i) {
+                const localMatch = existing && Array.isArray(existing.items)
+                  ? (existing.items.find(function(li) { return String(li.title || '').trim() === String(srvIt.title || '').trim() && Number(li.seq) === Number(srvIt.seq); }) || existing.items[i])
+                  : null;
+                const resolvedPub = (localMatch && getItemPublisher(localMatch)) ? getItemPublisher(localMatch) : getItemPublisher(srvIt);
+                return Object.assign({}, srvIt, { publisher: resolvedPub, issn: resolvedPub.slice(0, 50) });
+              })
+            : (existing && existing.items ? existing.items : []);
+          map[r.reportId] = Object.assign({}, r, { items: mergedItems });
         }
       });
       return Object.values(map).sort(function(a, b) {
@@ -3632,7 +3704,7 @@
 
       const tbody = document.getElementById("checker-table-body");
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400">لا توجد بحوث مسجلة في هذا المحضر.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-slate-400">لا توجد بحوث مسجلة في هذا المحضر.</td></tr>`;
         return;
       }
 
@@ -3816,6 +3888,12 @@
               </div>
             </td>
             <td class="py-3 px-3 text-center">
+              ${(() => {
+                const pubRes = getPublisherApprovalResult(item);
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${pubRes.isApproved ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">${escapeHtml(pubRes.label)}</span>`;
+              })()}
+            </td>
+            <td class="py-3 px-3 text-center">
               ${(item.journalCategory && item.journalCategory !== 'مجلة عالمية' && item.journalCategory !== 'مؤتمر عالمي') ? `
                 <div class="flex flex-col items-center justify-center">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300">
@@ -3977,6 +4055,13 @@
                 <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#e2e8f0;font-weight:600;">${escapeHtml(item.journalCategory || '-')}</span>
                 ${item.citeScore ? `<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#dbeafe;color:#1e40af;font-weight:700;font-family:monospace;margin-right:3px;">CS: ${escapeHtml(item.citeScore)}</span>` : ''}
               </div>
+            </td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;vertical-align:middle;font-size:10.5px;">
+              ${(() => {
+                const pubRes = getPublisherApprovalResult(item);
+                const pubStyle = pubRes.isApproved ? 'color:#065f46;background:#ecfdf5;font-weight:bold;' : 'color:#991b1b;background:#fee2e2;font-weight:bold;';
+                return `<span style="display:inline-block;padding:2px 6px;border-radius:6px;${pubStyle}">${escapeHtml(pubRes.label)}</span>`;
+              })()}
             </td>
             <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;vertical-align:middle;font-size:10.5px;">
               ${(item.journalCategory && item.journalCategory !== 'مجلة عالمية' && item.journalCategory !== 'مؤتمر عالمي') ? `
@@ -4244,11 +4329,12 @@
       <thead>
         <tr>
           <th style="width:4%;">ت</th>
-          <th style="width:32%;">عنوان البحث والباحث</th>
-          <th style="width:20%;">اسم المجلة والصنف</th>
-          <th style="width:16%;">Scopus coverage</th>
-          <th style="width:14%;">نتيجة التدقيق</th>
-          <th style="width:14%;">الملاحظات</th>
+          <th style="width:28%;">عنوان البحث والباحث</th>
+          <th style="width:18%;">اسم المجلة والصنف</th>
+          <th style="width:11%;">دار النشر</th>
+          <th style="width:14%;">Scopus coverage</th>
+          <th style="width:12%;">نتيجة التدقيق</th>
+          <th style="width:13%;">الملاحظات</th>
         </tr>
       </thead>
       <tbody>
