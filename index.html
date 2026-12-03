@@ -422,19 +422,18 @@
               <input type="text" id="input-journal" required placeholder="اسم المجلة ..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
               <datalist id="iasj-journals-datalist"></datalist>
 
-              <div id="wrapper-journal-select" class="hidden space-y-1.5">
+              <div id="wrapper-journal-select" class="hidden space-y-1.5 relative">
                 <div class="relative">
-                  <input type="text" id="iasj-search-filter" placeholder="🔍  ابحث في قائمة المجلات العراقية..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
+                  <input type="text" id="iasj-search-filter" autocomplete="off" placeholder="🔍  ابحث في قائمة المجلات العراقية..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pr-3.5 pl-16 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
                   <span id="iasj-filter-count" class="absolute left-3 top-2 text-[10px] text-slate-400 font-mono"></span>
                 </div>
-                <select id="input-journal-select" class="w-full bg-white border border-emerald-400 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-xs">
-                  <option value="" disabled selected>-- اختر المجلة من قائمة المجلات العراقية  --</option>
-                </select>
-                <div class="flex items-center justify-between text-[11px] px-1 text-slate-500">
-                  <span class="text-emerald-700 font-semibold flex items-center gap-1">
-                    <i class="fa-solid fa-circle-check"></i> 
-                  </span>
-                  <span class="text-slate-400"></span>
+                <input type="hidden" id="input-journal-select" value="">
+                <button type="button" id="iasj-dropdown-trigger" onclick="toggleIasjDropdown()" class="w-full bg-white border border-emerald-400 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-xs flex items-center justify-between gap-2 text-right">
+                  <span id="iasj-dropdown-label" class="truncate text-slate-500">-- اختر المجلة من قائمة المجلات العراقية --</span>
+                  <i id="iasj-dropdown-chevron" class="fa-solid fa-chevron-down text-xs text-emerald-600 shrink-0 transition-transform duration-150"></i>
+                </button>
+                <div id="iasj-dropdown-panel" class="hidden absolute left-0 z-50 w-full sm:w-[440px] max-w-[calc(100vw-2rem)] bg-white border border-emerald-300 rounded-2xl shadow-2xl overflow-hidden mt-1">
+                  <div id="iasj-dropdown-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 custom-scroll"></div>
                 </div>
               </div>
 
@@ -1136,16 +1135,33 @@
       if (iasjFilterInput) {
         iasjFilterInput.addEventListener("input", (e) => {
           populateIasjSelect(e.target.value);
+          toggleIasjDropdown(true);
+        });
+        iasjFilterInput.addEventListener("focus", () => {
+          toggleIasjDropdown(true);
         });
       }
 
-      const selectJournalElem = document.getElementById("input-journal-select");
-      if (selectJournalElem) {
-        selectJournalElem.addEventListener("change", (e) => {
-          const textInput = document.getElementById("input-journal");
-          if (textInput) textInput.value = e.target.value;
+      const iasjListElem = document.getElementById("iasj-dropdown-list");
+      if (iasjListElem) {
+        iasjListElem.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-ar]");
+          if (btn) {
+            chooseIasjJournal(btn.getAttribute("data-ar"));
+          }
         });
       }
+
+      document.addEventListener("click", (e) => {
+        const wrapper = document.getElementById("wrapper-journal-select");
+        if (wrapper && !wrapper.contains(e.target)) {
+          toggleIasjDropdown(false);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") toggleIasjDropdown(false);
+      });
 
       const journalInput = document.getElementById("input-journal");
       if (journalInput) {
@@ -1187,10 +1203,70 @@
       datalist.innerHTML = IASJ_MASTER_JOURNALS.map(j => `<option value="${escapeHtml(j.ar)}">${escapeHtml(j.en)}</option>`).join('');
     }
 
+    function updateIasjTriggerLabel(count) {
+      const selectElem = document.getElementById("input-journal-select");
+      const labelElem = document.getElementById("iasj-dropdown-label");
+      if (!labelElem) return;
+      const val = selectElem ? selectElem.value.trim() : '';
+      if (val) {
+        labelElem.textContent = val;
+        labelElem.classList.remove("text-slate-500");
+        labelElem.classList.add("text-slate-900", "font-semibold");
+      } else {
+        const total = typeof count === 'number' ? count : (typeof IASJ_MASTER_JOURNALS !== 'undefined' ? IASJ_MASTER_JOURNALS.length : 0);
+        labelElem.textContent = `-- اختر المجلة من قائمة المجلات العراقية (${total} مجلة) --`;
+        labelElem.classList.add("text-slate-500");
+        labelElem.classList.remove("text-slate-900", "font-semibold");
+      }
+    }
+
+    function toggleIasjDropdown(forceOpen) {
+      const panel = document.getElementById("iasj-dropdown-panel");
+      const trigger = document.getElementById("iasj-dropdown-trigger");
+      const chevron = document.getElementById("iasj-dropdown-chevron");
+      if (!panel || !trigger) return;
+
+      const shouldOpen = (typeof forceOpen === 'boolean') ? forceOpen : panel.classList.contains("hidden");
+      if (!shouldOpen) {
+        panel.classList.add("hidden");
+        if (chevron) chevron.classList.remove("rotate-180");
+        return;
+      }
+
+      panel.classList.remove("hidden");
+      if (chevron) chevron.classList.add("rotate-180");
+
+      // Clamp horizontally so the dropdown never clips past viewport edges
+      panel.style.left = "0";
+      panel.style.right = "auto";
+      const rect = panel.getBoundingClientRect();
+      if (rect.right > window.innerWidth - 12) {
+        panel.style.left = "auto";
+        panel.style.right = "0";
+        const rect2 = panel.getBoundingClientRect();
+        if (rect2.left < 12) {
+          panel.style.right = `${Math.round(rect2.left - 12)}px`;
+        }
+      } else if (rect.left < 12) {
+        panel.style.left = `${Math.round(12 - rect.left)}px`;
+      }
+    }
+
+    function chooseIasjJournal(journalName, keepClosed = false) {
+      const selectElem = document.getElementById("input-journal-select");
+      const textInput = document.getElementById("input-journal");
+      if (selectElem) selectElem.value = journalName || '';
+      if (textInput) textInput.value = journalName || '';
+      const filterInput = document.getElementById("iasj-search-filter");
+      populateIasjSelect(filterInput ? filterInput.value : '');
+      if (!keepClosed) toggleIasjDropdown(false);
+    }
+
     function populateIasjSelect(filterText = '') {
       const selectElem = document.getElementById("input-journal-select");
+      const listElem = document.getElementById("iasj-dropdown-list");
       const countElem = document.getElementById("iasj-filter-count");
-      if (!selectElem || typeof IASJ_MASTER_JOURNALS === 'undefined') return;
+      if (!selectElem || !listElem || typeof IASJ_MASTER_JOURNALS === 'undefined') return;
 
       const currentVal = selectElem.value;
       const q = (filterText || '').trim().toLowerCase();
@@ -1204,30 +1280,40 @@
         });
       }
 
-      let html = `<option value="" disabled ${!currentVal ? 'selected' : ''}>-- اختر المجلة من قائمة المجلات العراقية المعتمدة (IASJ - ${filtered.length} مجلة) --</option>`;
-      html += filtered.map(j => {
-        const isSelected = (currentVal && (currentVal === j.ar || currentVal === j.en));
-        const label = j.en ? `${escapeHtml(j.ar)} | ${escapeHtml(j.en)}` : escapeHtml(j.ar);
-        return `<option value="${escapeHtml(j.ar)}" ${isSelected ? 'selected' : ''}>${label}</option>`;
-      }).join('');
-
-      selectElem.innerHTML = html;
+      if (filtered.length === 0) {
+        listElem.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">لا توجد مجلة مطابقة لبحثك</div>`;
+      } else {
+        listElem.innerHTML = filtered.map(j => {
+          const isSelected = Boolean(currentVal && (currentVal === j.ar || currentVal === j.en));
+          return `
+            <button type="button" data-ar="${escapeHtml(j.ar)}"
+              class="w-full text-right px-3.5 py-2.5 transition flex items-start justify-between gap-2 ${isSelected ? 'bg-emerald-50 border-r-4 border-emerald-500' : 'hover:bg-slate-50'}">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-800 leading-snug whitespace-normal break-words">${escapeHtml(j.ar)}</div>
+                ${j.en ? `<div class="text-[11px] text-slate-500 leading-tight whitespace-normal break-words mt-0.5" dir="ltr">${escapeHtml(j.en)}</div>` : ''}
+              </div>
+              ${isSelected ? '<i class="fa-solid fa-check text-emerald-600 text-xs mt-1 shrink-0"></i>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
 
       if (countElem) {
         countElem.textContent = `${filtered.length} مجلة`;
       }
+      updateIasjTriggerLabel(filtered.length);
     }
 
     function selectIasjOption(val) {
-      const selectElem = document.getElementById("input-journal-select");
-      if (!selectElem || !val) return;
+      if (!val || typeof IASJ_MASTER_JOURNALS === 'undefined') return;
       const vNorm = val.trim().toLowerCase();
-      for (let i = 0; i < selectElem.options.length; i++) {
-        const optVal = selectElem.options[i].value.trim().toLowerCase();
-        if (optVal && (optVal === vNorm || optVal.includes(vNorm) || vNorm.includes(optVal))) {
-          selectElem.selectedIndex = i;
-          return;
-        }
+      const matched = IASJ_MASTER_JOURNALS.find(j => {
+        const ar = (j.ar || '').trim().toLowerCase();
+        const en = (j.en || '').trim().toLowerCase();
+        return ar === vNorm || en === vNorm || (ar && (ar.includes(vNorm) || vNorm.includes(ar)));
+      });
+      if (matched) {
+        chooseIasjJournal(matched.ar, true);
       }
     }
 
@@ -2111,7 +2197,7 @@
           selectWrapper.classList.remove("hidden");
         }
         if (selectElem) {
-          selectElem.setAttribute("required", "required");
+          selectElem.removeAttribute("required");
           if (textInput && textInput.value) {
             selectIasjOption(textInput.value);
           }
@@ -2121,6 +2207,7 @@
         }
         if (predAlert) predAlert.classList.add("hidden");
       } else {
+        toggleIasjDropdown(false);
         if (textInput) {
           textInput.removeAttribute("list");
           textInput.classList.remove("hidden");
@@ -2165,7 +2252,9 @@
             confirmButtonText: 'حسناً',
             confirmButtonColor: '#0f172a'
           });
-          if (selectElem) selectElem.focus();
+          const triggerBtn = document.getElementById("iasj-dropdown-trigger");
+          if (triggerBtn) triggerBtn.focus();
+          toggleIasjDropdown(true);
           return;
         }
       } else {
@@ -2323,6 +2412,7 @@
       if (selectElem) selectElem.value = "";
       const filterInput = document.getElementById("iasj-search-filter");
       if (filterInput) filterInput.value = "";
+      toggleIasjDropdown(false);
       populateIasjSelect();
 
       const catSelect = document.getElementById("input-journal-category");
