@@ -1995,7 +1995,7 @@
       }
 
       const reqSeq = ++citeScoreLookupSeq;
-      setCiteScoreStatusUI('<span class="text-sky-600"><i class="fa-solid fa-spinner fa-spin ml-1"></i>فحص Scopus...</span>');
+      setCiteScoreStatusUI('<span class="text-sky-600"><i class="fa-solid fa-spinner fa-spin ml-1"></i>Checking CiteScore in Scopus...</span>');
 
       try {
         const scopusData = await fetchScopusCoverage(journal, category);
@@ -2008,7 +2008,7 @@
             setCiteScoreStatusUI(`<span class="text-emerald-700"><i class="fa-solid fa-circle-check ml-1"></i>مطابق (${escapeHtml(scopusData.citeScore)})</span>`);
           } else if (res.status === 'filled') {
             citeInput.value = res.value;
-            setCiteScoreStatusUI(`<span class="text-emerald-700"><i class="fa-solid fa-circle-check ml-1"></i>مستخرج تلقائياً: ${escapeHtml(res.value)}</span>`);
+            setCiteScoreStatusUI(`<span class="text-emerald-700"><i class="fa-solid fa-circle-check ml-1"></i>Validation CiteScore : ${escapeHtml(res.value)}</span>`);
           } else if (res.status === 'corrected') {
             citeInput.value = res.value;
             citeInput.classList.add("ring-2", "ring-amber-400", "border-amber-400");
@@ -2018,7 +2018,7 @@
           return scopusData;
         }
 
-        setCiteScoreStatusUI('<span class="text-slate-400">غير متوفر في Scopus API</span>');
+        setCiteScoreStatusUI('<span class="text-slate-400">CiteScore is not available on Scopus </span>');
         return scopusData;
       } catch (e) {
         if (reqSeq === citeScoreLookupSeq) setCiteScoreStatusUI('');
