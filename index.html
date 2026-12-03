@@ -461,10 +461,11 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
-                CiteScore / معامل التأثير
+              <label class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 mb-1.5">
+                <span>CiteScore / معامل التأثير</span>
+                <span id="citescore-api-status" class="text-[10px] font-semibold"></span>
               </label>
-              <input type="text" id="input-citescore" placeholder="مثال: 3.8 أو لا يوجد" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="text" id="input-citescore" placeholder="مثال: 3.8 (يُستخرج تلقائياً من Scopus)" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
             </div>
 
             <div>
@@ -1147,7 +1148,25 @@
               predText.textContent = "";
             }
           }
+          if (citeScoreLookupTimer) clearTimeout(citeScoreLookupTimer);
+          citeScoreLookupTimer = setTimeout(() => {
+            syncCiteScoreFromApi();
+          }, 700);
         });
+        journalInput.addEventListener("blur", () => {
+          if (citeScoreLookupTimer) clearTimeout(citeScoreLookupTimer);
+          syncCiteScoreFromApi();
+        });
+        journalInput.addEventListener("change", () => {
+          if (citeScoreLookupTimer) clearTimeout(citeScoreLookupTimer);
+          syncCiteScoreFromApi();
+        });
+      }
+
+      const citeScoreInput = document.getElementById("input-citescore");
+      if (citeScoreInput) {
+        citeScoreInput.addEventListener("change", () => syncCiteScoreFromApi());
+        citeScoreInput.addEventListener("blur", () => syncCiteScoreFromApi());
       }
     });
 
@@ -1656,6 +1675,7 @@
       if (cancelEditBtn) cancelEditBtn.classList.remove("hidden");
 
       document.getElementById("research-form").scrollIntoView({ behavior: 'smooth' });
+      syncCiteScoreFromApi();
     }
 
     function cancelItemEdit() {
@@ -1840,11 +1860,21 @@
         const currentYear = new Date().getFullYear();
         const endYearNum = parseInt(endYear, 10);
 
-        const tracker = matched.citeScoreYearInfoList?.citeScoreTracker;
-        const yearsInfo = matched.citeScoreYearInfoList?.citeScoreYearInfo || [];
+        const csList = matched.citeScoreYearInfoList || {};
+        const tracker = csList.citeScoreTracker;
+        const yearsInfo = csList.citeScoreYearInfo || [];
         const hasInProgress = Array.isArray(yearsInfo) && yearsInfo.some(y => y['@status'] === 'In-Progress');
 
         const hasActiveTracker = tracker !== null && tracker !== undefined && tracker !== '' && !isNaN(parseFloat(String(tracker)));
+
+        // Extract official CiteScore metric (prefer published citeScoreCurrentMetric, fallback to tracker)
+        const metricRaw = csList.citeScoreCurrentMetric;
+        let officialCiteScore = null;
+        if (metricRaw !== null && metricRaw !== undefined && String(metricRaw).trim() !== '' && !isNaN(parseFloat(String(metricRaw)))) {
+          officialCiteScore = String(metricRaw).trim();
+        } else if (hasActiveTracker) {
+          officialCiteScore = String(tracker).trim();
+        }
 
         let isDiscontinued = false;
         if (hasActiveTracker || hasInProgress) {
@@ -1892,7 +1922,8 @@
           isDiscontinued: isDiscontinued,
           notApplicable: false,
           sourceTitle: matched['dc:title'],
-          sourceId: matched['source-id']
+          sourceId: matched['source-id'],
+          citeScore: officialCiteScore
         };
 
         scopusCache[cacheKey] = result;
@@ -1900,7 +1931,98 @@
 
       } catch (err) {
         console.warn("Scopus API call note:", err);
-        return { status: "خارج تصنيف سكوباس", years: "غير مفهرسة", isCovered: false, notApplicable: false };
+        return { status: "خارج تصنيف سكوباس", years: "غير مفهرسة", isCovered: false, notApplicable: false, citeScore: null };
+      }
+    }
+
+    // Compare user-entered CiteScore against Scopus API value; keep if equal, fill/correct otherwise
+    function resolveCiteScoreWithApi(userValue, apiCiteScore) {
+      const rawUser = (userValue !== null && userValue !== undefined) ? String(userValue).trim() : '';
+      if (apiCiteScore === null || apiCiteScore === undefined || String(apiCiteScore).trim() === '') {
+        return { value: rawUser, changed: false, status: 'unavailable' };
+      }
+      const apiStr = String(apiCiteScore).trim();
+      const apiNum = parseFloat(apiStr);
+      if (isNaN(apiNum)) {
+        return { value: rawUser, changed: false, status: 'unavailable' };
+      }
+
+      const isNumericInput = /^-?\d+(\.\d+)?$/.test(rawUser);
+      if (isNumericInput) {
+        const userNum = parseFloat(rawUser);
+        if (Math.abs(userNum - apiNum) < 0.001) {
+          return { value: rawUser, changed: false, status: 'matched' };
+        }
+        return { value: apiStr, changed: true, status: 'corrected' };
+      }
+
+      return { value: apiStr, changed: true, status: 'filled' };
+    }
+
+    function setCiteScoreStatusUI(html) {
+      const el = document.getElementById("citescore-api-status");
+      if (el) el.innerHTML = html || '';
+    }
+
+    let citeScoreLookupSeq = 0;
+    let citeScoreLookupTimer = null;
+
+    function clearCiteScoreLookupUI() {
+      if (citeScoreLookupTimer) {
+        clearTimeout(citeScoreLookupTimer);
+        citeScoreLookupTimer = null;
+      }
+      citeScoreLookupSeq++;
+      setCiteScoreStatusUI('');
+    }
+
+    async function syncCiteScoreFromApi() {
+      const catSelect = document.getElementById("input-journal-category");
+      const textInput = document.getElementById("input-journal");
+      const citeInput = document.getElementById("input-citescore");
+      if (!catSelect || !textInput || !citeInput) return null;
+
+      const category = catSelect.value;
+      const journal = textInput.value.trim();
+
+      if (category !== "مجلة عالمية" && category !== "مؤتمر عالمي") {
+        clearCiteScoreLookupUI();
+        return null;
+      }
+      if (journal.length < 3) {
+        clearCiteScoreLookupUI();
+        return null;
+      }
+
+      const reqSeq = ++citeScoreLookupSeq;
+      setCiteScoreStatusUI('<span class="text-sky-600"><i class="fa-solid fa-spinner fa-spin ml-1"></i>فحص Scopus...</span>');
+
+      try {
+        const scopusData = await fetchScopusCoverage(journal, category);
+        if (reqSeq !== citeScoreLookupSeq) return null;
+        if (catSelect.value !== category || textInput.value.trim() !== journal) return null;
+
+        if (scopusData && scopusData.citeScore !== null && scopusData.citeScore !== undefined) {
+          const res = resolveCiteScoreWithApi(citeInput.value, scopusData.citeScore);
+          if (res.status === 'matched') {
+            setCiteScoreStatusUI(`<span class="text-emerald-700"><i class="fa-solid fa-circle-check ml-1"></i>مطابق (${escapeHtml(scopusData.citeScore)})</span>`);
+          } else if (res.status === 'filled') {
+            citeInput.value = res.value;
+            setCiteScoreStatusUI(`<span class="text-emerald-700"><i class="fa-solid fa-circle-check ml-1"></i>مستخرج تلقائياً: ${escapeHtml(res.value)}</span>`);
+          } else if (res.status === 'corrected') {
+            citeInput.value = res.value;
+            citeInput.classList.add("ring-2", "ring-amber-400", "border-amber-400");
+            setTimeout(() => citeInput.classList.remove("ring-2", "ring-amber-400", "border-amber-400"), 1800);
+            setCiteScoreStatusUI(`<span class="text-amber-700"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i>صُحّح تلقائياً إلى ${escapeHtml(res.value)}</span>`);
+          }
+          return scopusData;
+        }
+
+        setCiteScoreStatusUI('<span class="text-slate-400">غير متوفر في Scopus API</span>');
+        return scopusData;
+      } catch (e) {
+        if (reqSeq === citeScoreLookupSeq) setCiteScoreStatusUI('');
+        return null;
       }
     }
 
@@ -1920,10 +2042,12 @@
       if (citeInput) {
         if (zeroCategories.includes(val)) {
           citeInput.value = "0";
+          clearCiteScoreLookupUI();
         } else {
           if (citeInput.value === "0") {
             citeInput.value = "";
           }
+          clearCiteScoreLookupUI();
         }
       }
 
@@ -1977,6 +2101,7 @@
               predText.textContent = "";
             }
           }
+          syncCiteScoreFromApi();
         }
       }
     }
@@ -2052,13 +2177,25 @@
       const publishDate = document.getElementById("input-publish-date").value;
       const link = document.getElementById("input-link").value.trim();
 
-      let scopusData = { status: journalCategory, years: 'غير مشمول بالفحص', isCovered: false, notApplicable: true };
+      let scopusData = { status: journalCategory, years: 'غير مشمول بالفحص', isCovered: false, notApplicable: true, citeScore: null };
+      let citeScoreAdjustedNote = '';
       if (journalCategory === "مجلة عالمية" || journalCategory === "مؤتمر عالمي") {
         try {
           scopusData = await fetchScopusCoverage(journal, journalCategory);
+          if (scopusData && scopusData.citeScore !== null && scopusData.citeScore !== undefined) {
+            const csRes = resolveCiteScoreWithApi(citeScore, scopusData.citeScore);
+            if (csRes.changed) {
+              citeScore = csRes.value;
+              const citeInputEl = document.getElementById("input-citescore");
+              if (citeInputEl) citeInputEl.value = citeScore;
+              if (csRes.status === 'corrected') {
+                citeScoreAdjustedNote = ` (صُحّح CiteScore تلقائياً إلى ${citeScore})`;
+              }
+            }
+          }
         } catch (scopusErr) {
           console.warn("Scopus check:", scopusErr);
-          scopusData = { status: 'خارج تصنيف سكوباس', years: 'غير مفهرسة', isCovered: false, notApplicable: false };
+          scopusData = { status: 'خارج تصنيف سكوباس', years: 'غير مفهرسة', isCovered: false, notApplicable: false, citeScore: null };
         }
       }
 
@@ -2093,12 +2230,12 @@
             toast: true,
             position: 'top-start',
             showConfirmButton: false,
-            timer: 2000,
+            timer: citeScoreAdjustedNote ? 3000 : 2000,
             timerProgressBar: true
           });
           Toast.fire({
             icon: 'success',
-            title: 'تم تحديث البيانات  بنجاح'
+            title: 'تم تحديث البيانات بنجاح' + citeScoreAdjustedNote
           });
           return;
         }
@@ -2111,12 +2248,12 @@
         toast: true,
         position: 'top-start',
         showConfirmButton: false,
-        timer: 2000,
+        timer: citeScoreAdjustedNote ? 3000 : 2000,
         timerProgressBar: true
       });
       Toast.fire({
         icon: 'success',
-        title: `تمت إضافة البحث (ت: ${seq})  بنجاح`
+        title: `تمت إضافة البحث (ت: ${seq}) بنجاح` + citeScoreAdjustedNote
       });
     }
 
@@ -2139,6 +2276,7 @@
           citeInput.value = "";
         }
       }
+      clearCiteScoreLookupUI();
       document.getElementById("input-link").value = "";
       const predAlert = document.getElementById("journal-predatory-alert");
       if (predAlert) predAlert.classList.add("hidden");
