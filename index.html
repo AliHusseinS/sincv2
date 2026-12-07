@@ -246,6 +246,11 @@
 
         <div class="flex items-center gap-1.5 sm:gap-3 w-full sm:w-auto justify-end flex-wrap">
           
+          <button id="btn-go-home" onclick="goToHomeView()" class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-semibold shadow transition-all duration-200 hover:shadow-md active:scale-95" title="العودة إلى الواجهة الرئيسية">
+            <i class="fa-solid fa-house text-sky-300"></i>
+            <span>الرئيسية</span>
+          </button>
+
           <button id="btn-open-reports" onclick="openReportsModal()" class="relative inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow transition-all duration-200 hover:shadow-md active:scale-95" title="عرض المحاضر ">
             <i class="fa-solid fa-folder-open text-sky-200"></i>
             <span>المحاضر</span>
@@ -1365,6 +1370,39 @@
         document.getElementById("step-main-form").classList.add("hidden");
         document.getElementById("step-select-department").classList.remove("hidden");
       }
+    }
+
+    function goToHomeView() {
+      try {
+        if (typeof closeReportsModal === 'function') closeReportsModal();
+        if (typeof closeArchiveModal === 'function') closeArchiveModal();
+        if (typeof closeSettingsModal === 'function') closeSettingsModal();
+        if (typeof closeAboutModal === 'function') closeAboutModal();
+        if (typeof closeSuccessModal === 'function') closeSuccessModal();
+      } catch (e) {}
+
+      appState.isEditingReport = false;
+      appState.editingReportId = null;
+      appState.currentReportId = "";
+      appState.researchList = [];
+      editingResearchItemId = null;
+
+      if (typeof hideEditingBanner === 'function') hideEditingBanner();
+      if (typeof resetFormInputs === 'function') resetFormInputs();
+      if (typeof renderTable === 'function') renderTable();
+
+      const checkerView = document.getElementById("view-research-checker");
+      const stepForm = document.getElementById("step-main-form");
+      const stepDept = document.getElementById("step-select-department");
+      const mainContainer = document.getElementById("main-container");
+
+      if (checkerView) checkerView.classList.add("hidden");
+      if (stepForm) stepForm.classList.add("hidden");
+      if (stepDept) stepDept.classList.remove("hidden");
+      if (mainContainer) mainContainer.classList.add("max-w-[96rem]");
+
+      if (typeof clearUiState === 'function') clearUiState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function updateDeptView() {
