@@ -4091,7 +4091,7 @@
 
         let verdictText = 'منشور في مجلة عالمية';
         let verdictBadgeStyle = 'color:#075985;background:#f0f9ff;font-weight:bold;';
-        if (predatoryCheck && predatoryCheck.isPredatory) {
+        if ((predatoryCheck && predatoryCheck.isPredatory) || !pubRes.isApproved) {
           verdictText = 'مجلة مرفوضة';
           verdictBadgeStyle = 'color:#991b1b;background:#fee2e2;font-weight:bold;';
         } else if (isArab) {
