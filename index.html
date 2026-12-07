@@ -17,7 +17,7 @@
   
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <script src="iasj_data.js"></script>
+  <script>document.write('<script src="iasj_data.js?v=' + Math.floor(Date.now() / 3600000) + '"><\/script>');</script>
   <script src="predatory_data.js"></script>
 
   <script>
@@ -368,29 +368,29 @@
         </div>
 
         <form id="research-form" onsubmit="event.preventDefault(); addResearchItem();">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-start">
             
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-1">
+              <label class="flex items-center text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 التسلسل
               </label>
               <div class="relative">
-                <input type="text" id="input-seq" readonly value="1" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2.5 text-center font-bold text-slate-700 focus:outline-none cursor-not-allowed">
+                <input type="text" id="input-seq" readonly value="1" class="w-full h-[42px] bg-slate-100 border border-slate-300 rounded-xl px-2.5 text-center font-bold text-slate-700 text-sm focus:outline-none cursor-not-allowed">
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-5">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 اسم التدريسي <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="input-author" required placeholder="مثال: أ.م.د. علي حسين" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="text" id="input-author" required placeholder="مثال: أ.م.د. علي حسين" class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 تسلسل الباحث <span class="text-rose-500">*</span>
               </label>
-              <select id="input-author-order" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <select id="input-author-order" required class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
                 <option value="الأول" selected>الأول</option>
                 <option value="الثاني">الثاني</option>
                 <option value="الثالث">الثالث</option>
@@ -401,39 +401,39 @@
               </select>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 صنف البحث <span class="text-rose-500">*</span>
               </label>
-              <select id="input-research-type" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <select id="input-research-type" required class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
                 <option value="مشترك" selected>مشترك</option>
                 <option value="منفرد">منفرد</option>
               </select>
             </div>
 
-            <div class="md:col-span-2">
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="md:col-span-2 lg:col-span-6">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 عنوان البحث <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="input-title" required placeholder="أدخل العنوان الكامل للبحث " class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="text" id="input-title" required placeholder="أدخل العنوان الكامل للبحث " class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5 flex items-center justify-between">
-                <span>اسم المجلة  <span class="text-rose-500">*</span></span>
+            <div class="lg:col-span-3">
+              <label class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
+                <span>اسم المجلة <span class="text-rose-500">*</span></span>
                 <span id="journal-mode-indicator" class="text-[11px] text-slate-400 font-normal"></span>
               </label>
 
-              <input type="text" id="input-journal" required placeholder="اسم المجلة ..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="text" id="input-journal" required placeholder="اسم المجلة ..." class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
               <datalist id="iasj-journals-datalist"></datalist>
 
               <div id="wrapper-journal-select" class="hidden space-y-1.5 relative">
                 <div class="relative">
-                  <input type="text" id="iasj-search-filter" autocomplete="off" placeholder="🔍  ابحث في قائمة المجلات العراقية..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pr-3.5 pl-16 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
-                  <span id="iasj-filter-count" class="absolute left-3 top-2 text-[10px] text-slate-400 font-mono"></span>
+                  <input type="text" id="iasj-search-filter" autocomplete="off" placeholder="🔍  ابحث في قائمة المجلات العراقية..." class="w-full h-[38px] bg-slate-50 border border-slate-300 rounded-xl pr-3.5 pl-16 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
+                  <span id="iasj-filter-count" class="absolute left-3 top-2.5 text-[10px] text-slate-400 font-mono"></span>
                 </div>
                 <input type="hidden" id="input-journal-select" value="">
-                <button type="button" id="iasj-dropdown-trigger" onclick="toggleIasjDropdown()" class="w-full bg-white border border-emerald-400 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-xs flex items-center justify-between gap-2 text-right">
+                <button type="button" id="iasj-dropdown-trigger" onclick="toggleIasjDropdown()" class="w-full h-[42px] bg-white border border-emerald-400 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-xs flex items-center justify-between gap-2 text-right">
                   <span id="iasj-dropdown-label" class="truncate text-slate-500">-- اختر المجلة من قائمة المجلات العراقية --</span>
                   <i id="iasj-dropdown-chevron" class="fa-solid fa-chevron-down text-xs text-emerald-600 shrink-0 transition-transform duration-150"></i>
                 </button>
@@ -451,11 +451,11 @@
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 دار النشر <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="input-publisher" required placeholder="اسم دار النشر..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="text" id="input-publisher" required placeholder="اسم دار النشر..." class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
               <div id="publisher-predatory-alert" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-800 flex items-start gap-2 shadow-sm transition-all">
                 <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5 text-sm shrink-0"></i>
                 <div class="flex-1">
@@ -465,11 +465,11 @@
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 صنف المجلة <span class="text-rose-500">*</span>
               </label>
-              <select id="input-journal-category" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <select id="input-journal-category" required class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
                 <option value="مجلة عالمية" selected>مجلة عالمية</option>
                 <option value="مجلة عربية">مجلة عربية</option>
                 <option value="مجلة محلية">مجلة محلية</option>
@@ -478,26 +478,26 @@
               </select>
             </div>
 
-            <div>
-              <label class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-3">
+              <label class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 <span>CiteScore / معامل التأثير</span>
                 <span id="citescore-api-status" class="text-[10px] font-semibold"></span>
               </label>
-              <input type="text" id="input-citescore" placeholder="  " class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="text" id="input-citescore" placeholder="مثال: 3.8 أو 0" class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 تاريخ النشر (السنة والشهر) <span class="text-rose-500">*</span>
               </label>
-              <input type="month" id="input-publish-date" required class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="month" id="input-publish-date" required class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">
+            <div class="lg:col-span-3">
+              <label class="flex items-center gap-1 text-xs font-bold text-slate-600 mb-1.5 min-h-[20px]">
                 رابط البحث (DOI / URL) <span class="text-rose-500">*</span>
               </label>
-              <input type="url" id="input-link" required placeholder="https://doi.org/..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
+              <input type="url" id="input-link" required placeholder="https://doi.org/..." class="w-full h-[42px] bg-white border border-slate-300 rounded-xl px-3.5 text-slate-800 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition">
             </div>
 
           </div>
@@ -3888,7 +3888,7 @@
               </a>
               <a href="https://iasj.mohesr.gov.iq/journals/journals" target="_blank" rel="noopener noreferrer" 
                  class="text-[9px] text-slate-400 hover:text-slate-600 hover:underline">
-                دليل مجلات الوزارة (506 مجلة)
+                دليل مجلات الوزارة (${typeof IASJ_MASTER_JOURNALS !== 'undefined' ? IASJ_MASTER_JOURNALS.length : 504} مجلة)
               </a>
             </div>
           `;
