@@ -1345,6 +1345,8 @@
       appState.selectedDepartment = selectedRadio.value;
       updateDeptView();
 
+      const checkerViewEl = document.getElementById("view-research-checker");
+      if (checkerViewEl) checkerViewEl.classList.add("hidden");
       document.getElementById("step-select-department").classList.add("hidden");
       document.getElementById("step-main-form").classList.remove("hidden");
       handleJournalCategoryChange();
@@ -1679,6 +1681,8 @@
 
         updateDeptView();
 
+        const checkerView = document.getElementById("view-research-checker");
+        if (checkerView) checkerView.classList.add("hidden");
         document.getElementById("step-select-department").classList.add("hidden");
         document.getElementById("step-main-form").classList.remove("hidden");
         closeReportsModal();
