@@ -2704,13 +2704,13 @@
         const displaySeq = (item.seq !== undefined && item.seq !== null && item.seq !== '' && !isNaN(item.seq)) ? item.seq : (startIdx + idx + 1);
         const displayCite = (item.citeScore !== undefined && item.citeScore !== null && String(item.citeScore).trim() !== '') ? String(item.citeScore).trim() : '-';
         const displayType = (item.researchType !== undefined && item.researchType !== null && String(item.researchType).trim() !== '') ? String(item.researchType).trim() : '-';
-        const pubRes = getPublisherApprovalResult(item);
+        const displayPublisher = getItemPublisher(item) || '-';
         return `
         <tr>
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;font-weight:700;background:#f8fafc;">${escapeHtml(displaySeq)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 7px;text-align:right;font-weight:700;color:#0f172a;">${escapeHtml(item.title)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 7px;text-align:right;color:#334155;">${escapeHtml(item.journal)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;font-weight:800;font-size:10px;color:${pubRes.isApproved ? '#15803d' : '#b91c1c'};">${escapeHtml(pubRes.label)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 5px;text-align:center;color:#334155;">${escapeHtml(displayPublisher)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 4px;text-align:center;">${escapeHtml(item.journalCategory)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;font-weight:700;">${escapeHtml(displayCite)}</td>
           <td style="border:1px solid #cbd5e1;padding:6px 3px;text-align:center;">${escapeHtml(displayType)}</td>
