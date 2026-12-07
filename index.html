@@ -3016,19 +3016,6 @@
       printWindow.document.write(printHtml);
       printWindow.document.close();
       if (printWindow.focus) printWindow.focus();
-      setTimeout(() => {
-        try {
-          if (printWindow.document && printWindow.document.fonts && printWindow.document.fonts.ready) {
-            printWindow.document.fonts.ready.then(() => {
-              setTimeout(() => { if (printWindow.print) printWindow.print(); }, 500);
-            });
-          } else {
-            if (printWindow.print) printWindow.print();
-          }
-        } catch (e) {
-          if (printWindow.print) printWindow.print();
-        }
-      }, 700);
     }
 
     async function handleExportPdfOnly() {
@@ -4465,20 +4452,6 @@
       printWindow.document.write(printWindowHtml);
       printWindow.document.close();
       if (printWindow.focus) printWindow.focus();
-
-      setTimeout(() => {
-        try {
-          if (printWindow.document && printWindow.document.fonts && printWindow.document.fonts.ready) {
-            printWindow.document.fonts.ready.then(() => {
-              setTimeout(() => { if (printWindow.print) printWindow.print(); }, 400);
-            });
-          } else {
-            if (printWindow.print) printWindow.print();
-          }
-        } catch (e) {
-          if (printWindow.print) printWindow.print();
-        }
-      }, 600);
     }
 
     function openSettingsModal() {
