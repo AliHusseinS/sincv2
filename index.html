@@ -4034,7 +4034,8 @@
       const intlCount = items.filter(i => (i.journalCategory || '').includes('عالمية')).length;
       const predatoryItems = items.filter(i => {
         const p = (typeof checkPredatoryStatus === 'function') ? checkPredatoryStatus(i.journal) : null;
-        return p && p.isPredatory;
+        const pubRes = getPublisherApprovalResult(i);
+        return (p && p.isPredatory) || !pubRes.isApproved;
       });
       const predatoryCount = predatoryItems.length;
 
