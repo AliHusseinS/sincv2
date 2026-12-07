@@ -517,7 +517,7 @@
         </form>
       </div>
 
-      <div class="glass-card relative z-10 rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-lg">
+      <div class="glass-card relative z-10 rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-lg">
         
         <div class="bg-gradient-to-r from-sky-50 via-blue-50 to-indigo-50 border-r-4 border-primary-600 p-4 rounded-xl mb-6 shadow-sm">
           <p id="table-official-header-text" class="text-sm sm:text-base font-bold text-primary-900 leading-relaxed">
@@ -536,22 +536,22 @@
         </div>
 
         <div class="overflow-x-auto custom-scroll rounded-xl border border-slate-200">
-          <table class="w-full text-right text-xs sm:text-sm border-collapse bg-white">
+          <table class="w-full min-w-[1000px] lg:min-w-0 lg:table-fixed text-right text-xs border-collapse bg-white">
             <thead class="bg-slate-900 text-white font-semibold">
               <tr>
-                <th class="py-3 px-2 text-center w-10 border-b border-slate-800">ت</th>
-                <th class="py-3 px-2 border-b border-slate-800 min-w-[160px]">عنوان البحث</th>
-                <th class="py-3 px-2 border-b border-slate-800 min-w-[120px]"> المجلة</th>
-                <th class="py-3 px-2 border-b border-slate-800 min-w-[115px]"> دار النشر</th>
-                <th class="py-3 px-2 border-b border-slate-800 w-24 whitespace-nowrap">صنف المجلة</th>
-                <th class="py-3 px-2 border-b border-slate-800 text-center w-16">CiteScore</th>
-                <th class="py-3 px-2 border-b border-slate-800 text-center w-20 whitespace-nowrap">صنف البحث</th>
-                <th class="py-3 px-2 border-b border-slate-800 min-w-[110px]">اسم التدريسي</th>
-                <th class="py-3 px-2 border-b border-slate-800 text-center w-20 whitespace-nowrap">تسلسل الباحث</th>
-                <th class="py-3 px-2 border-b border-slate-800 text-center w-24 whitespace-nowrap">تاريخ النشر</th>
-                <th class="py-3 px-2 border-b border-slate-800 text-center w-32">تصنيف سكوباس</th>
-                <th class="py-3 px-2 border-b border-slate-800 text-center w-14">الرابط</th>
-                <th class="py-3 px-2 border-b border-slate-800 text-center w-16">إجراء</th>
+                <th class="py-3 px-1.5 text-center lg:w-[3%] border-b border-slate-800">ت</th>
+                <th class="py-3 px-2 lg:w-[17%] border-b border-slate-800">عنوان البحث</th>
+                <th class="py-3 px-2 lg:w-[13%] border-b border-slate-800"> المجلة</th>
+                <th class="py-3 px-2 lg:w-[11%] border-b border-slate-800"> دار النشر</th>
+                <th class="py-3 px-1.5 text-center lg:w-[7%] border-b border-slate-800">صنف المجلة</th>
+                <th class="py-3 px-1.5 text-center lg:w-[5%] border-b border-slate-800">CiteScore</th>
+                <th class="py-3 px-1.5 text-center lg:w-[6%] border-b border-slate-800">صنف البحث</th>
+                <th class="py-3 px-2 lg:w-[11%] border-b border-slate-800">اسم التدريسي</th>
+                <th class="py-3 px-1.5 text-center lg:w-[6%] border-b border-slate-800">تسلسل الباحث</th>
+                <th class="py-3 px-1.5 text-center lg:w-[6%] border-b border-slate-800">تاريخ النشر</th>
+                <th class="py-3 px-1.5 text-center lg:w-[9%] border-b border-slate-800">تصنيف سكوباس</th>
+                <th class="py-3 px-1 text-center lg:w-[3%] border-b border-slate-800">الرابط</th>
+                <th class="py-3 px-1 text-center lg:w-[3%] border-b border-slate-800">إجراء</th>
               </tr>
             </thead>
             <tbody id="research-table-body" class="divide-y divide-slate-200">
@@ -2514,73 +2514,73 @@
       tbody.innerHTML = appState.researchList.map(item => {
         const pred = (typeof checkPredatoryStatus === 'function') ? checkPredatoryStatus(item.journal) : null;
         const predBadge = (pred && pred.isPredatory)
-          ? `<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300" title="${escapeHtml(pred.sourceName)}"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> ${escapeHtml(pred.sourceName)}</span></div>`
+          ? `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 max-w-full break-words" title="${escapeHtml(pred.sourceName)}"><i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i><span>${escapeHtml(pred.sourceName)}</span></span></div>`
           : '';
         const pubRes = getPublisherApprovalResult(item);
         const pubPredBadge = (!pubRes.isApproved && pubRes.predatory)
-          ? `<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300" title="${escapeHtml(pubRes.predatory.sourceName)}"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> ${escapeHtml(pubRes.label)}</span></div>`
+          ? `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 max-w-full break-words" title="${escapeHtml(pubRes.predatory.sourceName)}"><i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i><span>${escapeHtml(pubRes.label)}</span></span></div>`
           : '';
         return `
         <tr class="hover:bg-slate-50 transition-colors">
-          <td class="py-2.5 px-2 text-center font-bold text-slate-700 bg-slate-50/50">${escapeHtml(item.seq)}</td>
-          <td class="py-2.5 px-2 font-semibold text-slate-900 leading-snug">${escapeHtml(item.title)}</td>
-          <td class="py-2.5 px-2 text-slate-700">
+          <td class="py-2 px-1 text-center font-bold text-slate-700 bg-slate-50/50">${escapeHtml(item.seq)}</td>
+          <td class="py-2 px-2 font-semibold text-slate-900 leading-snug break-words [overflow-wrap:anywhere]">${escapeHtml(item.title)}</td>
+          <td class="py-2 px-2 text-slate-700 break-words [overflow-wrap:anywhere]">
             ${escapeHtml(item.journal)}
             ${predBadge}
           </td>
-          <td class="py-2.5 px-2 text-slate-700">
+          <td class="py-2 px-2 text-slate-700 break-words [overflow-wrap:anywhere]">
             ${escapeHtml(pubRes.publisher || '-')}
             ${pubPredBadge}
           </td>
-          <td class="py-2.5 px-2 whitespace-nowrap">
-            <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold ${getCategoryBadgeStyle(item.journalCategory)}">
+          <td class="py-2 px-1 text-center">
+            <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ${getCategoryBadgeStyle(item.journalCategory)}">
               ${escapeHtml(item.journalCategory)}
             </span>
           </td>
-          <td class="py-2.5 px-2 text-center font-mono font-bold text-slate-700">${escapeHtml(item.citeScore)}</td>
-          <td class="py-2.5 px-2 text-center whitespace-nowrap">
-            <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold ${item.researchType === 'مشترك' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">
+          <td class="py-2 px-1 text-center font-mono font-bold text-slate-700">${escapeHtml(item.citeScore)}</td>
+          <td class="py-2 px-1 text-center">
+            <span class="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold ${item.researchType === 'مشترك' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">
               ${escapeHtml(item.researchType)}
             </span>
           </td>
-          <td class="py-2.5 px-2 font-bold text-primary-900">${escapeHtml(item.authorName)}</td>
-          <td class="py-2.5 px-2 text-center text-slate-600 whitespace-nowrap">${escapeHtml(item.authorOrder)}</td>
-          <td class="py-2.5 px-2 text-center text-slate-600 font-mono whitespace-nowrap">${escapeHtml(formatPublishDate(item.publishDate))}</td>
-          <td class="py-2.5 px-2 text-center">
+          <td class="py-2 px-1.5 font-bold text-primary-900 break-words [overflow-wrap:anywhere]">${escapeHtml(item.authorName)}</td>
+          <td class="py-2 px-1 text-center text-slate-600">${escapeHtml(item.authorOrder)}</td>
+          <td class="py-2 px-1 text-center text-slate-600 font-mono text-[11px]">${escapeHtml(formatPublishDate(item.publishDate))}</td>
+          <td class="py-2 px-1 text-center">
             ${(item.journalCategory && item.journalCategory !== 'مجلة عالمية' && item.journalCategory !== 'مؤتمر عالمي') ? `
-              <div class="inline-flex flex-col items-center justify-center">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300 whitespace-nowrap">
-                  <i class="fa-solid fa-circle-minus text-slate-400 text-[10px]"></i>
-                  ${escapeHtml(item.journalCategory)}
+              <div class="inline-flex flex-col items-center justify-center max-w-full">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300">
+                  <i class="fa-solid fa-circle-minus text-slate-400 text-[9px] shrink-0"></i>
+                  <span>${escapeHtml(item.journalCategory)}</span>
                 </span>
-                <span class="text-[10px] text-slate-400 font-semibold mt-1">
+                <span class="text-[9.5px] text-slate-400 font-semibold mt-0.5">
                   غير مشمول بالفحص
                 </span>
               </div>
             ` : `
-              <div class="inline-flex flex-col items-center justify-center">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
-                  <i class="fa-solid ${item.isScopusCovered ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[10px]"></i>
-                  ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
+              <div class="inline-flex flex-col items-center justify-center max-w-full">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
+                  <i class="fa-solid ${item.isScopusCovered ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[9px] shrink-0"></i>
+                  <span>${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}</span>
                 </span>
-                <span class="text-[10.5px] font-semibold text-slate-500 mt-1 font-mono">
+                <span class="text-[10px] font-semibold text-slate-500 mt-0.5 font-mono">
                   ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
                 </span>
               </div>
             `}
           </td>
-          <td class="py-2.5 px-2 text-center">
-            <a href="${escapeHtml(sanitizeUrl(item.link))}" target="_blank" rel="noopener noreferrer" title="زيارة رابط البحث" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white transition">
-              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+          <td class="py-2 px-1 text-center">
+            <a href="${escapeHtml(sanitizeUrl(item.link))}" target="_blank" rel="noopener noreferrer" title="زيارة رابط البحث" class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white transition">
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
             </a>
           </td>
-          <td class="py-2.5 px-2 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button onclick="startEditResearchItem(${item.id})" title="تعديل بيانات هذا البحث" class="text-amber-500 hover:text-amber-700 p-1.5 rounded hover:bg-amber-50 transition">
-                <i class="fa-regular fa-pen-to-square"></i>
+          <td class="py-2 px-1 text-center">
+            <div class="flex items-center justify-center gap-0.5">
+              <button onclick="startEditResearchItem(${item.id})" title="تعديل بيانات هذا البحث" class="text-amber-500 hover:text-amber-700 p-1 rounded hover:bg-amber-50 transition">
+                <i class="fa-regular fa-pen-to-square text-xs"></i>
               </button>
-              <button onclick="deleteResearchItem(${item.id})" title="حذف البحث" class="text-rose-400 hover:text-rose-600 p-1.5 rounded hover:bg-rose-50 transition">
-                <i class="fa-regular fa-trash-can"></i>
+              <button onclick="deleteResearchItem(${item.id})" title="حذف البحث" class="text-rose-400 hover:text-rose-600 p-1 rounded hover:bg-rose-50 transition">
+                <i class="fa-regular fa-trash-can text-xs"></i>
               </button>
             </div>
           </td>
