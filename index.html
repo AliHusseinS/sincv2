@@ -229,7 +229,7 @@
 
 
   <header class="bg-gradient-to-r from-primary-900 via-primary-800 to-slate-900 text-white shadow-xl sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+    <div class="max-w-[96rem] mx-auto px-3 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 py-2.5 sm:py-0 sm:min-h-[5rem]">
         
         <div class="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
@@ -281,7 +281,7 @@
     </div>
   </header>
 
-  <main id="main-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300">
+  <main id="main-container" class="max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300">
 
     <section id="step-select-department" class="transition-all duration-500">
       <div class="max-w-2xl mx-auto text-center mt-6 mb-10">
@@ -534,18 +534,18 @@
           <table class="w-full text-right text-xs sm:text-sm border-collapse bg-white">
             <thead class="bg-slate-900 text-white font-semibold">
               <tr>
-                <th class="py-3 px-3 text-center w-12 border-b border-slate-800">ت</th>
-                <th class="py-3 px-3 border-b border-slate-800 min-w-[220px]">عنوان البحث</th>
-                <th class="py-3 px-3 border-b border-slate-800 min-w-[150px]">اسم المجلة</th>
-                <th class="py-3 px-3 border-b border-slate-800 min-w-[110px]">صنف المجلة</th>
-                <th class="py-3 px-3 border-b border-slate-800 text-center min-w-[80px]">CiteScore</th>
-                <th class="py-3 px-3 border-b border-slate-800 text-center min-w-[85px]">صنف البحث</th>
-                <th class="py-3 px-3 border-b border-slate-800 min-w-[130px]">اسم التدريسي</th>
-                <th class="py-3 px-3 border-b border-slate-800 text-center min-w-[90px]">تسلسل الباحث</th>
-                <th class="py-3 px-3 border-b border-slate-800 text-center min-w-[100px]">تاريخ النشر</th>
-                <th class="py-3 px-3 border-b border-slate-800 text-center min-w-[140px]">تصنيف سكوباس</th>
-                <th class="py-3 px-3 border-b border-slate-800 text-center min-w-[90px]">الرابط</th>
-                <th class="py-3 px-3 border-b border-slate-800 text-center w-16">إجراء</th>
+                <th class="py-3 px-2 text-center w-10 border-b border-slate-800">ت</th>
+                <th class="py-3 px-2 border-b border-slate-800 min-w-[170px]">عنوان البحث</th>
+                <th class="py-3 px-2 border-b border-slate-800 min-w-[130px]">اسم المجلة</th>
+                <th class="py-3 px-2 border-b border-slate-800 w-24 whitespace-nowrap">صنف المجلة</th>
+                <th class="py-3 px-2 border-b border-slate-800 text-center w-16">CiteScore</th>
+                <th class="py-3 px-2 border-b border-slate-800 text-center w-20 whitespace-nowrap">صنف البحث</th>
+                <th class="py-3 px-2 border-b border-slate-800 min-w-[115px]">اسم التدريسي</th>
+                <th class="py-3 px-2 border-b border-slate-800 text-center w-20 whitespace-nowrap">تسلسل الباحث</th>
+                <th class="py-3 px-2 border-b border-slate-800 text-center w-24 whitespace-nowrap">تاريخ النشر</th>
+                <th class="py-3 px-2 border-b border-slate-800 text-center w-32">تصنيف سكوباس</th>
+                <th class="py-3 px-2 border-b border-slate-800 text-center w-14">الرابط</th>
+                <th class="py-3 px-2 border-b border-slate-800 text-center w-16">إجراء</th>
               </tr>
             </thead>
             <tbody id="research-table-body" class="divide-y divide-slate-200">
@@ -2456,7 +2456,7 @@
       if (appState.researchList.length === 0) {
         tbody.innerHTML = `
           <tr id="empty-row" class="text-center text-slate-400 py-8">
-            <td colspan="11" class="py-10">
+            <td colspan="12" class="py-10">
               <div class="flex flex-col items-center justify-center">
                 <i class="fa-regular fa-folder-open text-3xl mb-2 text-slate-300"></i>
                 <p class="text-slate-500 font-medium">لم يتم إضافة أي بحث حتى الآن</p>
@@ -2479,31 +2479,31 @@
           : '';
         return `
         <tr class="hover:bg-slate-50 transition-colors">
-          <td class="py-3 px-3 text-center font-bold text-slate-700 bg-slate-50/50">${escapeHtml(item.seq)}</td>
-          <td class="py-3 px-3 font-semibold text-slate-900 leading-snug">${escapeHtml(item.title)}</td>
-          <td class="py-3 px-3 text-slate-700">
+          <td class="py-2.5 px-2 text-center font-bold text-slate-700 bg-slate-50/50">${escapeHtml(item.seq)}</td>
+          <td class="py-2.5 px-2 font-semibold text-slate-900 leading-snug">${escapeHtml(item.title)}</td>
+          <td class="py-2.5 px-2 text-slate-700">
             ${escapeHtml(item.journal)}
             ${predBadge}
             ${pubLine}
           </td>
-          <td class="py-3 px-3">
+          <td class="py-2.5 px-2 whitespace-nowrap">
             <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold ${getCategoryBadgeStyle(item.journalCategory)}">
               ${escapeHtml(item.journalCategory)}
             </span>
           </td>
-          <td class="py-3 px-3 text-center font-mono font-bold text-slate-700">${escapeHtml(item.citeScore)}</td>
-          <td class="py-3 px-3 text-center">
+          <td class="py-2.5 px-2 text-center font-mono font-bold text-slate-700">${escapeHtml(item.citeScore)}</td>
+          <td class="py-2.5 px-2 text-center whitespace-nowrap">
             <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold ${item.researchType === 'مشترك' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">
               ${escapeHtml(item.researchType)}
             </span>
           </td>
-          <td class="py-3 px-3 font-bold text-primary-900">${escapeHtml(item.authorName)}</td>
-          <td class="py-3 px-3 text-center text-slate-600">${escapeHtml(item.authorOrder)}</td>
-          <td class="py-3 px-3 text-center text-slate-600 font-mono">${escapeHtml(formatPublishDate(item.publishDate))}</td>
-          <td class="py-3 px-3 text-center">
+          <td class="py-2.5 px-2 font-bold text-primary-900">${escapeHtml(item.authorName)}</td>
+          <td class="py-2.5 px-2 text-center text-slate-600 whitespace-nowrap">${escapeHtml(item.authorOrder)}</td>
+          <td class="py-2.5 px-2 text-center text-slate-600 font-mono whitespace-nowrap">${escapeHtml(formatPublishDate(item.publishDate))}</td>
+          <td class="py-2.5 px-2 text-center">
             ${(item.journalCategory && item.journalCategory !== 'مجلة عالمية' && item.journalCategory !== 'مؤتمر عالمي') ? `
               <div class="inline-flex flex-col items-center justify-center">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300 whitespace-nowrap">
                   <i class="fa-solid fa-circle-minus text-slate-400 text-[10px]"></i>
                   ${escapeHtml(item.journalCategory)}
                 </span>
@@ -2513,7 +2513,7 @@
               </div>
             ` : `
               <div class="inline-flex flex-col items-center justify-center">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
                   <i class="fa-solid ${item.isScopusCovered ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[10px]"></i>
                   ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
                 </span>
@@ -2523,12 +2523,12 @@
               </div>
             `}
           </td>
-          <td class="py-3 px-3 text-center">
+          <td class="py-2.5 px-2 text-center">
             <a href="${escapeHtml(sanitizeUrl(item.link))}" target="_blank" rel="noopener noreferrer" title="زيارة رابط البحث" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white transition">
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
             </a>
           </td>
-          <td class="py-3 px-3 text-center">
+          <td class="py-2.5 px-2 text-center">
             <div class="flex items-center justify-center gap-1">
               <button onclick="startEditResearchItem(${item.id})" title="تعديل بيانات هذا البحث" class="text-amber-500 hover:text-amber-700 p-1.5 rounded hover:bg-amber-50 transition">
                 <i class="fa-regular fa-pen-to-square"></i>
@@ -3508,8 +3508,7 @@
       if (checkerView) checkerView.classList.add("hidden");
 
       if (mainContainer) {
-        mainContainer.classList.remove("max-w-[96rem]");
-        mainContainer.classList.add("max-w-7xl");
+        mainContainer.classList.add("max-w-[96rem]");
       }
 
       const targetView = document.getElementById(previousActiveViewId) || document.getElementById("step-main-form");
