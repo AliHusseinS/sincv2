@@ -4047,6 +4047,7 @@
         const hasIasjLink = item.link && (item.link.includes('iasj.mohesr.gov.iq') || item.link.includes('iasj.net'));
         const iasjMatch = (!isIntl && !isArab || hasIasjLink) && (typeof findIasjJournal === 'function') ? findIasjJournal(item.journal) : null;
         const predatoryCheck = (typeof checkPredatoryStatus === 'function') ? checkPredatoryStatus(item.journal) : null;
+        const pubRes = getPublisherApprovalResult(item);
         const pubDate = formatPublishDate(item.publishDate);
 
         let iasjText = '-';
@@ -4069,6 +4070,9 @@
         let predatoryBadgeStyle = 'color:#065f46;background:#ecfdf5;';
         if (predatoryCheck && predatoryCheck.isPredatory) {
           predatoryText = `! مفترسة: ${predatoryCheck.sourceName || ''}`;
+          predatoryBadgeStyle = 'color:#991b1b;background:#fef2f2;font-weight:bold;';
+        } else if (!pubRes.isApproved) {
+          predatoryText = 'مجلة مرفوضة';
           predatoryBadgeStyle = 'color:#991b1b;background:#fef2f2;font-weight:bold;';
         } else if (isIntl || isArab) {
           predatoryText = 'مجلة معتمدة';
