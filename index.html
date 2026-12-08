@@ -1083,7 +1083,25 @@
     </section>
   </div>
 
+  <div id="uok-mini-loader" aria-hidden="true" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[150] pointer-events-none flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-900/80 backdrop-blur-md shadow-2xl border border-white/15">
+    <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-400"></i>
+  </div>
+
   <script>
+    let miniLoaderCount = 0;
+    function showMiniLoader() {
+      miniLoaderCount++;
+      const el = document.getElementById('uok-mini-loader');
+      if (el) el.classList.remove('hidden');
+    }
+    function hideMiniLoader() {
+      miniLoaderCount = Math.max(0, miniLoaderCount - 1);
+      if (miniLoaderCount === 0) {
+        const el = document.getElementById('uok-mini-loader');
+        if (el) el.classList.add('hidden');
+      }
+    }
+
     let appState = {
       selectedDepartment: "",
       researchList: [],
@@ -1654,56 +1672,61 @@
       }
 
       const performLoad = () => {
-        appState.selectedDepartment = targetReport.department || (appState.college && appState.college.departments && appState.college.departments[0]) || '';
+        showMiniLoader();
+        try {
+          appState.selectedDepartment = targetReport.department || (appState.college && appState.college.departments && appState.college.departments[0]) || '';
 
-        const radio = document.querySelector(`input[name="dept_selection"][value="${appState.selectedDepartment}"]`);
-        if (radio) radio.checked = true;
+          const radio = document.querySelector(`input[name="dept_selection"][value="${appState.selectedDepartment}"]`);
+          if (radio) radio.checked = true;
 
-        appState.isEditingReport = true;
-        appState.editingReportId = targetReport.reportId;
-        appState.currentReportId = targetReport.reportId;
+          appState.isEditingReport = true;
+          appState.editingReportId = targetReport.reportId;
+          appState.currentReportId = targetReport.reportId;
 
-        appState.researchList = items.map((it, idx) => ({
-          id: it.id || (Date.now() + idx + 1),
-          seq: idx + 1,
-          title: it.title || '',
-          journal: it.journal || '',
-          publisher: getItemPublisher(it),
-          issn: getItemPublisher(it).slice(0, 50),
-          journalCategory: it.journalCategory || 'مجلة عالمية',
-          citeScore: (it.citeScore !== undefined && it.citeScore !== null && it.citeScore !== '') ? String(it.citeScore) : '0',
-          researchType: it.researchType || 'منفرد',
-          authorName: it.authorName || '',
-          authorOrder: it.authorOrder || 'الأول',
-          publishDate: it.publishDate || '',
-          link: it.link || ''
-        }));
+          appState.researchList = items.map((it, idx) => ({
+            id: it.id || (Date.now() + idx + 1),
+            seq: idx + 1,
+            title: it.title || '',
+            journal: it.journal || '',
+            publisher: getItemPublisher(it),
+            issn: getItemPublisher(it).slice(0, 50),
+            journalCategory: it.journalCategory || 'مجلة عالمية',
+            citeScore: (it.citeScore !== undefined && it.citeScore !== null && it.citeScore !== '') ? String(it.citeScore) : '0',
+            researchType: it.researchType || 'منفرد',
+            authorName: it.authorName || '',
+            authorOrder: it.authorOrder || 'الأول',
+            publishDate: it.publishDate || '',
+            link: it.link || ''
+          }));
 
-        updateDeptView();
+          updateDeptView();
 
-        const checkerView = document.getElementById("view-research-checker");
-        if (checkerView) checkerView.classList.add("hidden");
-        document.getElementById("step-select-department").classList.add("hidden");
-        document.getElementById("step-main-form").classList.remove("hidden");
-        closeReportsModal();
-        closeArchiveModal();
+          const checkerView = document.getElementById("view-research-checker");
+          if (checkerView) checkerView.classList.add("hidden");
+          document.getElementById("step-select-department").classList.add("hidden");
+          document.getElementById("step-main-form").classList.remove("hidden");
+          closeReportsModal();
+          closeArchiveModal();
 
-        showEditingBanner(targetReport.reportId, targetReport.department);
+          showEditingBanner(targetReport.reportId, targetReport.department);
 
-        renderTable();
-        handleJournalCategoryChange();
+          renderTable();
+          handleJournalCategoryChange();
 
-        Swal.fire({
-          icon: 'success',
-          title: 'يتم تعديل المحضر...',
-          html: `تم  <b>${appState.researchList.length}</b> بحوث خاصة بـ <b>${escapeHtml(appState.selectedDepartment)}</b>.<br>يمكنك تعديل  بحث أو إضافة/حذف ".`,
-          timer: 2600,
-          showConfirmButton: false
-        });
+          Swal.fire({
+            icon: 'success',
+            title: 'يتم تعديل المحضر...',
+            html: `تم  <b>${appState.researchList.length}</b> بحوث خاصة بـ <b>${escapeHtml(appState.selectedDepartment)}</b>.<br>يمكنك تعديل  بحث أو إضافة/حذف ".`,
+            timer: 2600,
+            showConfirmButton: false
+          });
 
-        const tableHeader = document.getElementById("table-official-header-text");
-        if (tableHeader) {
-          tableHeader.scrollIntoView({ behavior: 'smooth' });
+          const tableHeader = document.getElementById("table-official-header-text");
+          if (tableHeader) {
+            tableHeader.scrollIntoView({ behavior: 'smooth' });
+          }
+        } finally {
+          setTimeout(() => hideMiniLoader(), 180);
         }
       };
 
@@ -2816,6 +2839,8 @@
     }
 
     async function openPdfPrintWindow(generatedId) {
+      showMiniLoader();
+      try {
       let targetItems = appState.researchList;
       let targetDept = appState.selectedDepartment;
 
@@ -3062,6 +3087,9 @@
       printWindow.document.write(printHtml);
       printWindow.document.close();
       if (printWindow.focus) printWindow.focus();
+      } finally {
+        hideMiniLoader();
+      }
     }
 
     async function handleExportPdfOnly() {
@@ -3085,6 +3113,8 @@
         return;
       }
 
+      showMiniLoader();
+      try {
       const collegeCode = (appState.college && appState.college.code) ? appState.college.code : 'UOK';
       const now = new Date();
       const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
@@ -3141,6 +3171,9 @@
         appState.isEditingReport = false;
         appState.editingReportId = null;
         hideEditingBanner();
+      }
+      } finally {
+        hideMiniLoader();
       }
     }
 
@@ -3609,6 +3642,8 @@
         return;
       }
 
+      showMiniLoader();
+      try {
       let foundReport = null;
       const collegeKey = getCollegeArchiveKey();
       try {
@@ -3722,6 +3757,9 @@
       }
 
       await renderInspectionResults(foundReport);
+      } finally {
+        hideMiniLoader();
+      }
     }
 
     async function inspectCurrentActiveTable() {
@@ -3746,10 +3784,17 @@
       };
 
       document.getElementById("checker-report-id-input").value = activeReport.reportId;
-      await renderInspectionResults(activeReport);
+      showMiniLoader();
+      try {
+        await renderInspectionResults(activeReport);
+      } finally {
+        hideMiniLoader();
+      }
     }
 
     async function renderInspectionResults(report) {
+      showMiniLoader();
+      try {
       currentInspectedReport = report;
       const items = report.items || [];
 
@@ -4051,6 +4096,9 @@
         `;
       }).join('');
 
+      } finally {
+        hideMiniLoader();
+      }
     }
 
     function printInspectionReport() {
@@ -4065,6 +4113,8 @@
         return;
       }
 
+      showMiniLoader();
+      try {
       const report = currentInspectedReport;
       const items = report.items || [];
       const now = new Date();
@@ -4482,6 +4532,9 @@
       printWindow.document.write(printWindowHtml);
       printWindow.document.close();
       if (printWindow.focus) printWindow.focus();
+      } finally {
+        setTimeout(() => hideMiniLoader(), 180);
+      }
     }
 
     function openSettingsModal() {
