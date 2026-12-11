@@ -853,8 +853,25 @@ let miniLoaderCount = 0;
       return entries[0] || null;
     }
 
+    let runtimeScopusKey = null;
+
+    async function queryElsevierDirect(q, apiKey) {
+      try {
+        const url = `https://api.elsevier.com/content/serial/title?title=${encodeURIComponent(q)}&apiKey=${encodeURIComponent(apiKey)}&httpAccept=application/json&view=CITESCORE`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return data?.['serial-metadata-response']?.entry || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
     async function queryElsevierApi(q) {
       try {
+        if (runtimeScopusKey) {
+          return await queryElsevierDirect(q, runtimeScopusKey);
+        }
         if (!appState.scriptUrl || !appState.sessionToken || !appState.college) return [];
         const res = await fetch(appState.scriptUrl, {
           credentials: 'include',
@@ -871,6 +888,10 @@ let miniLoaderCount = 0;
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.entries)) {
           return data.entries;
+        }
+        if (data && data.fallbackKey) {
+          runtimeScopusKey = String(data.fallbackKey).trim();
+          return await queryElsevierDirect(q, runtimeScopusKey);
         }
         return [];
       } catch (e) {
