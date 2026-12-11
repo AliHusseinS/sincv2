@@ -2019,7 +2019,7 @@ let miniLoaderCount = 0;
 <body>
   <div class="toolbar">
     <span>لحفظ الملف بصيغة : "Save as PDF"  احفظ</span>
-    <button onclick="window.print()" style="display:inline-flex;align-items:center;gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg> حفظ PDF / طباعة</button>
+    <button type="button" id="btn-do-print" style="display:inline-flex;align-items:center;gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg> حفظ PDF / طباعة</button>
   </div>
   ${pagesHtml}
 </body>
@@ -2037,6 +2037,8 @@ let miniLoaderCount = 0;
       }
       printWindow.document.write(printHtml);
       printWindow.document.close();
+      const btnDoPrint = printWindow.document.getElementById('btn-do-print');
+      if (btnDoPrint) btnDoPrint.addEventListener('click', () => printWindow.print());
       if (printWindow.focus) printWindow.focus();
       } finally {
         hideMiniLoader();
@@ -3403,8 +3405,8 @@ let miniLoaderCount = 0;
 <body>
   <div class="toolbar">
     <span style="display:inline-flex;align-items:center;gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg> حفظ التقرير</span>
-    <button onclick="window.print()">طباعة / حفظ كـ PDF</button>
-    <button onclick="window.close()" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.4);padding:6px 14px;">إغلاق</button>
+    <button type="button" id="btn-do-print">طباعة / حفظ كـ PDF</button>
+    <button type="button" id="btn-do-close" style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.4);padding:6px 14px;">إغلاق</button>
   </div>
 
   ${inspectPages.map((pageRows, pageIdx) => {
@@ -3506,6 +3508,10 @@ let miniLoaderCount = 0;
       printWindow.document.open();
       printWindow.document.write(printWindowHtml);
       printWindow.document.close();
+      const btnInspectPrint = printWindow.document.getElementById('btn-do-print');
+      if (btnInspectPrint) btnInspectPrint.addEventListener('click', () => printWindow.print());
+      const btnInspectClose = printWindow.document.getElementById('btn-do-close');
+      if (btnInspectClose) btnInspectClose.addEventListener('click', () => printWindow.close());
       if (printWindow.focus) printWindow.focus();
       } finally {
         setTimeout(() => hideMiniLoader(), 180);
