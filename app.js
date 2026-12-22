@@ -853,6 +853,13 @@ let miniLoaderCount = 0;
       return entries[0] || null;
     }
 
+    function isItemScopusCovered(item) {
+      if (!item) return false;
+      if (item.isScopusCovered === true || item.isScopusCovered === 1 || item.isScopusCovered === 'true') return true;
+      const status = String(item.scopusStatus || '').trim();
+      return status.includes('ضمن تصنيف سكوباس') || status.includes('مفهرسة في سكوباس');
+    }
+
     let runtimeScopusKeys = [];
     let runtimeScopusKeyIndex = 0;
     const scopusInFlightQueries = new Map();
@@ -1579,9 +1586,9 @@ let miniLoaderCount = 0;
               </div>
             ` : `
               <div class="inline-flex flex-col items-center justify-center max-w-full">
-                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
-                  <i class="fa-solid ${item.isScopusCovered ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[9px] shrink-0"></i>
-                  <span>${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}</span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${isItemScopusCovered(item) ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
+                  <i class="fa-solid ${isItemScopusCovered(item) ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[9px] shrink-0"></i>
+                  <span>${escapeHtml(item.scopusStatus || (isItemScopusCovered(item) ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}</span>
                 </span>
                 <span class="text-[10px] font-semibold text-slate-500 mt-0.5 font-mono">
                   ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
@@ -1814,8 +1821,8 @@ let miniLoaderCount = 0;
                 غير مشمول بالفحص
               </div>
             ` : `
-              <div style="font-weight:800;font-size:10px;color:${item.isScopusCovered ? '#15803d' : '#b91c1c'};margin-bottom:2px;">
-                ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
+              <div style="font-weight:800;font-size:10px;color:${isItemScopusCovered(item) ? '#15803d' : '#b91c1c'};margin-bottom:2px;">
+                ${escapeHtml(item.scopusStatus || (isItemScopusCovered(item) ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
               </div>
               <div style="font-size:9.5px;color:#475569;font-weight:700;direction:rtl;">
                 ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
@@ -1934,6 +1941,8 @@ let miniLoaderCount = 0;
             it.isScopusCovered = sc.isCovered;
             it.notApplicable = false;
           } catch(e) {}
+        } else {
+          it.isScopusCovered = isItemScopusCovered(it);
         }
       }
 
@@ -2918,6 +2927,8 @@ let miniLoaderCount = 0;
             it.isScopusCovered = sc.isCovered;
             it.notApplicable = false;
           } catch(e) {}
+        } else {
+          it.isScopusCovered = isItemScopusCovered(it);
         }
       }
 
@@ -3104,9 +3115,9 @@ let miniLoaderCount = 0;
                 </div>
               ` : `
                 <div class="flex flex-col items-center justify-center">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${item.isScopusCovered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
-                    <i class="fa-solid ${item.isScopusCovered ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[10px]"></i>
-                    ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isItemScopusCovered(item) ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
+                    <i class="fa-solid ${isItemScopusCovered(item) ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-[10px]"></i>
+                    ${escapeHtml(item.scopusStatus || (isItemScopusCovered(item) ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
                   </span>
                   <span class="text-[10px] text-slate-500 font-semibold mt-1 font-mono">
                     ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
@@ -3280,8 +3291,8 @@ let miniLoaderCount = 0;
                   غير مشمول بالفحص
                 </div>
               ` : `
-                <div style="font-weight:800;font-size:10px;color:${item.isScopusCovered ? '#15803d' : '#b91c1c'};margin-bottom:2px;">
-                  ${escapeHtml(item.scopusStatus || (item.isScopusCovered ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
+                <div style="font-weight:800;font-size:10px;color:${isItemScopusCovered(item) ? '#15803d' : '#b91c1c'};margin-bottom:2px;">
+                  ${escapeHtml(item.scopusStatus || (isItemScopusCovered(item) ? 'ضمن تصنيف سكوباس' : 'خارج تصنيف سكوباس'))}
                 </div>
                 <div style="font-size:9.5px;color:#475569;font-weight:700;direction:rtl;">
                   ${escapeHtml(item.scopusYears || 'غير مفهرسة')}
