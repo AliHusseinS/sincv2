@@ -622,7 +622,10 @@ let miniLoaderCount = 0;
             authorName: it.authorName || '',
             authorOrder: it.authorOrder || 'الأول',
             publishDate: it.publishDate || '',
-            link: it.link || ''
+            link: it.link || '',
+            scopusStatus: it.scopusStatus || '',
+            scopusYears: it.scopusYears || '',
+            isScopusCovered: isItemScopusCovered(it)
           }));
 
           updateDeptView();
@@ -638,6 +641,30 @@ let miniLoaderCount = 0;
 
           renderTable();
           handleJournalCategoryChange();
+
+          const loadedReportId = targetReport.reportId;
+          (async () => {
+            let changed = false;
+            for (let i = 0; i < appState.researchList.length; i++) {
+              if (!appState.isEditingReport || appState.editingReportId !== loadedReportId) break;
+              const it = appState.researchList[i];
+              if (it.journalCategory !== 'مجلة عالمية' && it.journalCategory !== 'مؤتمر عالمي') continue;
+              if (!it.scopusStatus || !it.scopusYears || it.scopusYears === 'غير مشمول بالفحص') {
+                try {
+                  const sc = await fetchScopusCoverage(it.journal, it.journalCategory);
+                  if (!appState.isEditingReport || appState.editingReportId !== loadedReportId) break;
+                  it.scopusStatus = sc.status;
+                  it.scopusYears = sc.years;
+                  it.isScopusCovered = sc.isCovered;
+                  changed = true;
+                  renderTable();
+                } catch (e) {}
+              }
+            }
+            if (changed && appState.isEditingReport && appState.editingReportId === loadedReportId) {
+              renderTable();
+            }
+          })();
 
           Swal.fire({
             icon: 'success',
