@@ -2916,25 +2916,25 @@ let miniLoaderCount = 0;
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-          <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-center">
-            <span class="text-slate-400 block text-[11px] mb-1">إجمالي البحوث / المؤتمرات </span>
-            <span class="font-bold text-slate-900 text-base font-mono">${total}</span>
+          <div class="bg-slate-50/80 border border-slate-200 p-2.5 rounded-xl text-center">
+            <span class="text-slate-500 font-semibold block text-[11px] mb-1">إجمالي البحوث / المؤتمرات</span>
+            <span class="font-extrabold text-slate-900 text-base font-mono">${total}</span>
           </div>
-          <div class="bg-amber-50/60 border border-amber-200 p-2.5 rounded-xl text-center">
-            <span class="text-amber-800 block text-[11px] mb-1">مجلات محلية</span>
-            <span class="font-bold text-amber-900 text-base font-mono">${localCount}</span>
+          <div class="bg-slate-50/80 border border-slate-200 p-2.5 rounded-xl text-center">
+            <span class="text-slate-500 font-semibold block text-[11px] mb-1">مجلات محلية</span>
+            <span class="font-extrabold text-primary-800 text-base font-mono">${localCount}</span>
           </div>
-          <div class="bg-teal-50/60 border border-teal-200 p-2.5 rounded-xl text-center">
-            <span class="text-teal-800 block text-[11px] mb-1">مجلات عربية</span>
-            <span class="font-bold text-teal-900 text-base font-mono">${arabCount}</span>
+          <div class="bg-slate-50/80 border border-slate-200 p-2.5 rounded-xl text-center">
+            <span class="text-slate-500 font-semibold block text-[11px] mb-1">مجلات عربية</span>
+            <span class="font-extrabold text-primary-800 text-base font-mono">${arabCount}</span>
           </div>
-          <div class="bg-sky-50/60 border border-sky-200 p-2.5 rounded-xl text-center">
-            <span class="text-sky-800 block text-[11px] mb-1">مجلات عالمية</span>
-            <span class="font-bold text-sky-900 text-base font-mono">${intlCount}</span>
+          <div class="bg-slate-50/80 border border-slate-200 p-2.5 rounded-xl text-center">
+            <span class="text-slate-500 font-semibold block text-[11px] mb-1">مجلات عالمية</span>
+            <span class="font-extrabold text-primary-800 text-base font-mono">${intlCount}</span>
           </div>
-          <div class="bg-emerald-50/60 border border-emerald-200 p-2.5 rounded-xl text-center col-span-2 sm:col-span-1">
-            <span class="text-emerald-800 block text-[11px] mb-1 font-mono">Check Link Status</span>
-            <span class="font-bold text-emerald-900 text-base font-mono">${withLinkCount}</span>
+          <div class="bg-slate-50/80 border border-slate-200 p-2.5 rounded-xl text-center col-span-2 sm:col-span-1">
+            <span class="text-slate-500 font-semibold block text-[11px] mb-1 font-mono">Check Link Status</span>
+            <span class="font-extrabold text-primary-800 text-base font-mono">${withLinkCount}</span>
           </div>
         </div>
       `;
