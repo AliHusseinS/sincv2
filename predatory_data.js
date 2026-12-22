@@ -37,7 +37,8 @@ const PREDATORY_MASTER_ENTRIES = [["Jisuanji Jicheng Zhizao Xitong/Computer Inte
 function normalizePredatoryText(str) {
   if (!str) return '';
   return str
-    .replace(/[–—_\-\/\\()\[\]«»""'']/g, ' ')
+    .replace(/&/g, ' and ')
+    .replace(/[.,;:!?–—_\-\/\\()\[\]{}«»""''"`’‘]/g, ' ')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
@@ -47,16 +48,23 @@ function normalizePredatoryText(str) {
     .toLowerCase();
 }
 
+function addPredatoryVariant(set, rawNorm) {
+  if (!rawNorm) return;
+  set.add(rawNorm);
+  const withoutThe = rawNorm.replace(/^the\s+/, '');
+  if (withoutThe) set.add(withoutThe);
+  const withoutLegal = withoutThe.replace(/\s+(?:llc|inc|ltd|pvt\s+ltd|limited|corp|corporation|co|gmbh|sdn\s+bhd)$/i, '').trim();
+  if (withoutLegal && withoutLegal !== withoutThe && withoutLegal.length >= 10 && withoutLegal.includes(' ')) {
+    set.add(withoutLegal);
+  }
+}
+
 function getCleanPredatoryVariants(text) {
   if (!text || typeof text !== 'string') return [];
   const res = new Set();
   
   const norm = normalizePredatoryText(text);
-  if (norm) {
-    res.add(norm);
-    const withoutThe = norm.replace(/^the\s+/, '');
-    if (withoutThe) res.add(withoutThe);
-  }
+  addPredatoryVariant(res, norm);
 
   const matches = text.match(/\(([^)]+)\)|\[([^\]]+)\]/g);
   if (matches) {
@@ -64,29 +72,21 @@ function getCleanPredatoryVariants(text) {
       const inside = m.replace(/[()[\]]/g, '').trim();
       const insideNorm = normalizePredatoryText(inside);
       if (insideNorm && insideNorm.length >= 4) {
-        res.add(insideNorm);
-        const insideNoThe = insideNorm.replace(/^the\s+/, '');
-        if (insideNoThe) res.add(insideNoThe);
+        addPredatoryVariant(res, insideNorm);
       }
     }
   }
 
   const noParens = text.replace(/\s*\([^)]*\)/g, '').replace(/\s*\[[^\]]*\]/g, '');
   const noParensNorm = normalizePredatoryText(noParens);
-  if (noParensNorm) {
-    res.add(noParensNorm);
-    const noThe = noParensNorm.replace(/^the\s+/, '');
-    if (noThe) res.add(noThe);
-  }
+  addPredatoryVariant(res, noParensNorm);
 
   const parts = noParens.split(/[\/\-–—:|;]/);
   for (let p of parts) {
     p = p.replace(/,\s*[A-Z0-9]{2,}\s*$/, '').trim();
     const pNorm = normalizePredatoryText(p);
     if (pNorm && pNorm.length >= 4) {
-      res.add(pNorm);
-      const pNoThe = pNorm.replace(/^the\s+/, '');
-      if (pNoThe) res.add(pNoThe);
+      addPredatoryVariant(res, pNorm);
     }
   }
 
