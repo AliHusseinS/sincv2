@@ -853,49 +853,117 @@ let miniLoaderCount = 0;
       return entries[0] || null;
     }
 
-    let runtimeScopusKey = null;
+    let runtimeScopusKeys = [];
+    let runtimeScopusKeyIndex = 0;
+    const scopusInFlightQueries = new Map();
+
+    function setRuntimeScopusKeys(keysInput) {
+      let list = [];
+      if (Array.isArray(keysInput)) {
+        list = keysInput.map(k => String(k || '').trim()).filter(Boolean);
+      } else if (typeof keysInput === 'string' && keysInput.trim()) {
+        list = keysInput.split(',').map(k => k.trim()).filter(Boolean);
+      }
+      const unique = Array.from(new Set(list));
+      if (unique.length > 0) {
+        runtimeScopusKeys = unique;
+        runtimeScopusKeyIndex = 0;
+      }
+    }
 
     async function queryElsevierDirect(q, apiKey) {
       try {
         const url = `https://api.elsevier.com/content/serial/title?title=${encodeURIComponent(q)}&apiKey=${encodeURIComponent(apiKey)}&httpAccept=application/json&view=CITESCORE`;
         const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-        if (!res.ok) return [];
+        if (!res.ok) return { ok: false, status: res.status, entries: [] };
         const data = await res.json();
-        return data?.['serial-metadata-response']?.entry || [];
+        return { ok: true, status: 200, entries: data?.['serial-metadata-response']?.entry || [] };
       } catch (e) {
-        return [];
+        return { ok: false, status: 0, entries: [] };
       }
     }
 
+    async function queryElsevierWithPool(q) {
+      const total = runtimeScopusKeys.length;
+      if (total === 0) return [];
+      const startIdx = runtimeScopusKeyIndex % total;
+      runtimeScopusKeyIndex = (runtimeScopusKeyIndex + 1) % total;
+
+      let sawRateLimit = false;
+      for (let attempt = 0; attempt < total; attempt++) {
+        const apiKey = runtimeScopusKeys[(startIdx + attempt) % total];
+        const result = await queryElsevierDirect(q, apiKey);
+        if (result.ok) {
+          return result.entries;
+        }
+        if (result.status === 429) {
+          sawRateLimit = true;
+          continue;
+        }
+        if (result.status === 401 || result.status === 403 || result.status >= 500 || result.status === 0) {
+          continue;
+        }
+        return [];
+      }
+
+      if (sawRateLimit) {
+        await new Promise(resolve => setTimeout(resolve, 350));
+        const retryKey = runtimeScopusKeys[runtimeScopusKeyIndex % total];
+        runtimeScopusKeyIndex = (runtimeScopusKeyIndex + 1) % total;
+        const retryResult = await queryElsevierDirect(q, retryKey);
+        if (retryResult.ok) return retryResult.entries;
+      }
+      return [];
+    }
+
     async function queryElsevierApi(q) {
+      const normKey = String(q || '').trim().toLowerCase();
+      if (!normKey) return [];
+      if (scopusInFlightQueries.has(normKey)) {
+        return await scopusInFlightQueries.get(normKey);
+      }
+
+      const task = (async () => {
+        try {
+          if (runtimeScopusKeys.length > 0) {
+            return await queryElsevierWithPool(q);
+          }
+          if (!appState.scriptUrl || !appState.sessionToken || !appState.college) return [];
+          const res = await fetch(appState.scriptUrl, {
+            credentials: 'include',
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'scopus_lookup',
+              token: appState.sessionToken,
+              collegeId: appState.college.id,
+              query: q
+            })
+          });
+          if (!res.ok) return [];
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.entries)) {
+            return data.entries;
+          }
+          if (data && Array.isArray(data.fallbackKeys) && data.fallbackKeys.length > 0) {
+            setRuntimeScopusKeys(data.fallbackKeys);
+            return await queryElsevierWithPool(q);
+          }
+          if (data && data.fallbackKey) {
+            setRuntimeScopusKeys(data.fallbackKey);
+            return await queryElsevierWithPool(q);
+          }
+          return [];
+        } catch (e) {
+          return [];
+        }
+      })();
+
+      scopusInFlightQueries.set(normKey, task);
       try {
-        if (runtimeScopusKey) {
-          return await queryElsevierDirect(q, runtimeScopusKey);
-        }
-        if (!appState.scriptUrl || !appState.sessionToken || !appState.college) return [];
-        const res = await fetch(appState.scriptUrl, {
-          credentials: 'include',
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'scopus_lookup',
-            token: appState.sessionToken,
-            collegeId: appState.college.id,
-            query: q
-          })
-        });
-        if (!res.ok) return [];
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.entries)) {
-          return data.entries;
-        }
-        if (data && data.fallbackKey) {
-          runtimeScopusKey = String(data.fallbackKey).trim();
-          return await queryElsevierDirect(q, runtimeScopusKey);
-        }
-        return [];
-      } catch (e) {
-        return [];
+        return await task;
+      } finally {
+        scopusInFlightQueries.delete(normKey);
       }
     }
 
