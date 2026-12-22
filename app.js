@@ -3564,6 +3564,30 @@ let miniLoaderCount = 0;
       }
     ];
 
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          cols.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur);
+      return cols;
+    }
+
     async function fetchFromGoogleSheets() {
       const allEntries = [];
       const seen = new Set();
@@ -3575,14 +3599,15 @@ let miniLoaderCount = 0;
           const res = await fetch(csvUrl);
           if (!res.ok) continue;
           const text = await res.text();
-          const lines = text.split('\n');
+          const lines = text.split(/\r?\n/);
           scanned.push(src.name);
 
           for (const line of lines) {
-            const parts = line.split(',');
-            let rawName = (parts[1] || parts[0] || '').trim().replace(/^"|"$/g, '').trim();
+            if (!line.trim()) continue;
+            const parts = parseCsvLine(line);
+            let rawName = (parts[1] || parts[0] || '').trim();
             if (/^\d+$/.test(rawName) && parts.length > 1) {
-              rawName = (parts[1] || '').trim().replace(/^"|"$/g, '').trim();
+              rawName = (parts[1] || '').trim();
             }
             if (rawName.length >= 3 && !/^\d+$/.test(rawName)) {
               const key = rawName.toLowerCase();
@@ -3637,7 +3662,8 @@ let miniLoaderCount = 0;
         }
 
         if (allEntries.length > 0) {
-          localStorage.setItem('uok_custom_predatory', JSON.stringify(allEntries));
+          localStorage.removeItem('uok_custom_predatory');
+          localStorage.setItem('uok_custom_predatory_v2', JSON.stringify(allEntries));
           window.CUSTOM_PREDATORY_ENTRIES = allEntries;
 
           if (!silent) {
@@ -3758,7 +3784,8 @@ let miniLoaderCount = 0;
  
     function loadLocalCatalogCache() {
       try {
-        const cached = localStorage.getItem('uok_custom_predatory');
+        localStorage.removeItem('uok_custom_predatory');
+        const cached = localStorage.getItem('uok_custom_predatory_v2');
         if (cached) {
           const entries = JSON.parse(cached);
           if (Array.isArray(entries) && entries.length > 0) {
